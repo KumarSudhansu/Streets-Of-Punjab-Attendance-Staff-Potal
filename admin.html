@@ -16,7 +16,7 @@ button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;font-weight:7
 button:disabled{opacity:.55;cursor:not-allowed}
 .hidden{display:none!important}
 .login-wrap{max-width:420px;margin:65px auto;padding:20px}
-.panel{background:#1c293b;border:1px solid #344258;border-radius:15px;padding:20px;margin-bottom:17px}
+.panel{background:#1c293b;border:1px solid #344258;border-radius:15px;padding:18px;margin-bottom:17px}
 .logo{width:78px;height:78px;object-fit:contain;display:block;margin:0 auto 12px}
 .login-title{text-align:center;font-size:24px}
 .subtitle{text-align:center;color:#aab7ca;font-size:13px;margin:8px 0 20px}
@@ -29,24 +29,29 @@ textarea{min-height:95px;resize:vertical}
 .gray{background:#475569}
 .blue{background:#2563eb}
 .purple{background:#6d28d9}
-.topbar{padding:15px 20px;background:#172438;border-bottom:1px solid #344258;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}
-.brand img{width:48px;height:48px;object-fit:contain}
-.brand h2{font-size:18px}
-.brand p{font-size:11px;color:#aab7ca;margin-top:4px}
-.top-actions{display:flex;gap:8px}
-.layout{max-width:1400px;margin:auto;padding:20px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}
-.sidebar{background:#1c293b;border:1px solid #344258;border-radius:14px;padding:12px;height:max-content;position:sticky;top:15px}
-.nav-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:transparent;color:#cbd5e1;margin:3px 0;padding:13px 12px}
-.nav-btn:hover,.nav-btn.active{background:#263c59;color:white}
-.nav-btn.active{border-left:3px solid #60a5fa}
+.topbar{padding:13px 18px;background:#172438;border-bottom:1px solid #344258;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:15}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand img{width:46px;height:46px;object-fit:contain}
+.brand h2{font-size:17px}
+.brand p{font-size:10px;color:#aab7ca;margin-top:4px;letter-spacing:.6px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.top-actions button{padding:10px 12px}
+.menu-wrap{position:relative}
+.menu-btn{background:#263c59;font-size:20px;width:43px;height:42px;padding:0}
+.menu-popup{position:absolute;right:0;top:51px;width:min(310px,calc(100vw - 24px));background:#1c293b;border:1px solid #40516a;border-radius:14px;padding:10px;box-shadow:0 15px 40px #0009;z-index:30}
+.menu-heading{font-size:11px;color:#94a3b8;padding:8px 10px 10px;letter-spacing:1px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.menu-item{background:transparent;color:#dbeafe;text-align:left;padding:12px 9px;font-size:12px;min-height:43px}
+.menu-item:hover,.menu-item.active{background:#263c59;color:white}
+.menu-item.active{outline:1px solid #60a5fa}
+.layout{max-width:1450px;margin:auto;padding:20px}
 .content{min-width:0}
 .page-title{font-size:23px;margin-bottom:5px}
-.page-subtitle{font-size:13px;color:#aab7ca;margin-bottom:18px}
+.page-subtitle{font-size:13px;color:#aab7ca;margin-bottom:18px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
-.stat{background:#1c293b;border:1px solid #344258;border-radius:13px;padding:17px}
+.stat{background:#1c293b;border:1px solid #344258;border-radius:13px;padding:16px;min-width:0}
 .stat small{color:#aab7ca;font-size:12px}
-.stat strong{display:block;font-size:27px;margin-top:9px}
+.stat strong{display:block;font-size:27px;margin-top:9px;overflow-wrap:anywhere}
 .stat-icon{font-size:20px;margin-bottom:10px}
 .section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:15px}
 .section-head h3{font-size:17px}
@@ -54,32 +59,32 @@ textarea{min-height:95px;resize:vertical}
 .toolbar input,.toolbar select{width:auto;min-width:160px}
 .table-wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}
-th,td{padding:13px 11px;text-align:left;border-bottom:1px solid #344258;vertical-align:middle}
+th,td{padding:12px 10px;text-align:left;border-bottom:1px solid #344258;vertical-align:middle}
 th{color:#aab7ca;font-size:12px;font-weight:600}
 td{color:#e2e8f0}
-.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;background:#334155}
-.badge.pending{background:#713f12;color:#fde68a}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold;background:#334155;white-space:nowrap}
+.badge.pending,.badge.incomplete{background:#713f12;color:#fde68a}
 .badge.approved,.badge.present{background:#14532d;color:#bbf7d0}
 .badge.rejected,.badge.absent{background:#7f1d1d;color:#fecaca}
 .badge.half_day{background:#713f12;color:#fde68a}
 .badge.leave{background:#1e3a8a;color:#bfdbfe}
 .badge.manual{background:#5b21b6;color:#ede9fe;margin:3px}
 .action-row{display:flex;gap:7px;flex-wrap:wrap}
-.action-row button{padding:8px 11px;font-size:12px}
+.action-row button{padding:8px 10px;font-size:12px}
 .message{display:none;padding:12px;border-radius:9px;margin:12px 0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 .message.show{display:block}
 .message.error{background:#451f2a;color:#fecaca}
 .message.success{background:#153d32;color:#bbf7d0}
-.empty{text-align:center;padding:30px;color:#aab7ca}
+.empty{text-align:center;padding:28px;color:#aab7ca;line-height:1.6}
 .photo-btn{background:#334155;padding:8px 10px;font-size:12px}
 .photo-preview{width:100%;max-width:240px;border-radius:10px;margin-top:8px;border:1px solid #40516a}
 .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.detail{background:#111c2b;padding:13px;border-radius:10px}
+.detail{background:#111c2b;padding:13px;border-radius:10px;min-width:0}
 .detail small{display:block;color:#aab7ca;margin-bottom:6px}
 .detail strong{overflow-wrap:anywhere;font-size:14px}
 .notice{background:#172d49;border:1px solid #31577f;padding:13px;border-radius:10px;color:#bfdbfe;font-size:13px;line-height:1.6;margin-bottom:14px}
 .manual-notice{background:#302052;border:1px solid #6844a0;color:#e9d5ff;padding:13px;border-radius:10px;font-size:13px;line-height:1.6;margin-bottom:14px}
-.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:20}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px;z-index:40}
 .modal-box{background:#1c293b;border:1px solid #40516a;border-radius:15px;padding:20px;width:100%;max-width:560px;max-height:90vh;overflow:auto}
 .modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}
 .modal-head button{background:#475569}
@@ -87,22 +92,27 @@ td{color:#e2e8f0}
 .modal-actions button{flex:1}
 .form-hint{font-size:11px;color:#aab7ca;line-height:1.5;margin-top:6px}
 .footer{text-align:center;color:#64748b;font-size:11px;padding:20px}
-@media(max-width:900px){
-.layout{grid-template-columns:1fr}
-.sidebar{position:static;display:flex;overflow-x:auto;gap:5px}
-.nav-btn{white-space:nowrap;width:auto;flex-shrink:0}
+.report-note{font-size:12px;color:#aab7ca;line-height:1.6;margin:0 0 14px}
+@media(max-width:850px){
+.layout{padding:14px}
 .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:520px){
 .login-wrap{margin:25px auto}
-.topbar{padding:12px}
+.topbar{padding:10px}
+.brand img{width:39px;height:39px}
+.brand h2{font-size:14px}
+.brand p{font-size:9px}
+.top-actions{gap:5px}
+.top-actions button{padding:9px 10px;font-size:12px}
 .layout{padding:12px}
 .stats{gap:8px}
-.stat{padding:13px}
+.stat{padding:12px}
 .stat strong{font-size:23px}
 .detail-grid{grid-template-columns:1fr}
 .toolbar>*{width:100%!important}
 .modal-actions{flex-direction:column}
+.page-title{font-size:21px}
 }
 </style>
 </head>
@@ -136,36 +146,44 @@ td{color:#e2e8f0}
     </div>
     <div class="top-actions">
       <button class="gray" id="refreshBtn">↻ Refresh</button>
-      <button class="red" id="logoutBtn">Logout</button>
+      <div class="menu-wrap">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">⋮</button>
+        <div class="menu-popup hidden" id="menuPopup">
+          <div class="menu-heading">ADMIN MENU</div>
+          <div class="menu-grid">
+            <button class="menu-item active" data-page="dashboard">▦ Dashboard</button>
+            <button class="menu-item" data-page="registrations">♙ New Registrations</button>
+            <button class="menu-item" data-page="face-verification">◎ Face Verification</button>
+            <button class="menu-item" data-page="staff">♧ All Staff</button>
+            <button class="menu-item" data-page="attendance">◷ Daily Attendance</button>
+            <button class="menu-item" data-page="reports">▤ Monthly Reports</button>
+            <button class="menu-item" data-page="leaves">▣ Leave Requests</button>
+            <button class="menu-item" data-page="office">⌖ Office Settings</button>
+          </div>
+          <div style="border-top:1px solid #344258;margin-top:9px;padding-top:9px">
+            <button class="menu-item" id="menuLogout" style="width:100%;color:#fecaca">↪ Logout</button>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
   <div class="layout">
-    <aside class="sidebar">
-      <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
-      <button class="nav-btn" data-page="registrations">♙ New Registrations</button>
-      <button class="nav-btn" data-page="face-verification">◎ Face Verification</button>
-      <button class="nav-btn" data-page="staff">♧ All Staff</button>
-      <button class="nav-btn" data-page="attendance">◷ Daily Attendance</button>
-      <button class="nav-btn" data-page="reports">▤ Monthly Reports</button>
-      <button class="nav-btn" data-page="leaves">▣ Leave Requests</button>
-      <button class="nav-btn" data-page="office">⌖ Office Settings</button>
-    </aside>
-
     <main class="content">
       <div id="globalMessage" class="message"></div>
 
       <section class="page" id="page-dashboard">
         <h1 class="page-title">Admin Dashboard</h1>
-        <p class="page-subtitle">Staff and attendance overview</p>
+        <p class="page-subtitle">Staff and attendance overview · Attendance day: 6:00 AM to next day 6:00 AM</p>
         <div class="stats">
           <div class="stat"><div class="stat-icon">♧</div><small>Total Staff</small><strong id="totalCount">0</strong></div>
           <div class="stat"><div class="stat-icon">◷</div><small>Pending Approval</small><strong id="pendingCount">0</strong></div>
-          <div class="stat"><div class="stat-icon">✓</div><small>Present Today</small><strong id="presentCount">0</strong></div>
-          <div class="stat"><div class="stat-icon">✕</div><small>Absent Today*</small><strong id="absentCount">—</strong></div>
+          <div class="stat"><div class="stat-icon">✓</div><small>Present / Checked In</small><strong id="presentCount">0</strong></div>
+          <div class="stat"><div class="stat-icon">✕</div><small>Absent</small><strong id="absentCount">—</strong></div>
         </div>
         <div class="panel">
-          <div class="section-head"><h3>Today's Attendance</h3><button class="blue" onclick="showPage('attendance')">View Attendance</button></div>
+          <div class="section-head"><h3>Attendance Overview</h3><button class="blue" onclick="showPage('attendance')">View Attendance</button></div>
+          <p class="report-note" id="dashboardDateLabel"></p>
           <div id="dashboardAttendance" class="empty">Loading attendance...</div>
         </div>
         <div class="panel">
@@ -186,7 +204,7 @@ td{color:#e2e8f0}
       <section class="page hidden" id="page-face-verification">
         <h1 class="page-title">Face Verification Requests</h1>
         <p class="page-subtitle">Review first-time staff face enrollment requests</p>
-        <div class="notice">Approve a request only after confirming the staff member's identity and that they consented to face enrollment. Approval records the enrollment workflow status; secure face matching is a separate implementation step.</div>
+        <div class="notice">Approve a request only after confirming the staff member's identity and consent. Approval records the enrollment workflow status; secure face matching is a separate implementation step.</div>
         <div class="panel">
           <div class="section-head"><h3>Pending Face Enrollment</h3><button class="gray" onclick="loadFaceRequests()">Refresh</button></div>
           <div id="faceRequestList" class="empty">Loading face requests...</div>
@@ -210,20 +228,18 @@ td{color:#e2e8f0}
         </div>
       </section>
 
-      <!-- UPDATED ATTENDANCE SECTION -->
       <section class="page hidden" id="page-attendance">
         <h1 class="page-title">Daily Attendance</h1>
         <p class="page-subtitle">Check-in, check-out, verification and photo records</p>
-
+        <div class="notice">
+          <strong>Attendance Day:</strong> सुबह 6:00 AM से अगले दिन सुबह 6:00 AM तक। उदाहरण: रात 10 बजे Check-in और अगले दिन 1 बजे Check-out एक ही Attendance Date में आएँगे।
+        </div>
         <div class="manual-notice">
           <strong>Admin Manual Attendance</strong><br>
           Use these options only when a staff member missed a check-in or check-out. Every manual entry is recorded with the Admin account, date, time and reason.
         </div>
-
         <div class="panel">
-          <div class="section-head">
-            <h3>Manual Attendance Tools</h3>
-          </div>
+          <div class="section-head"><h3>Manual Attendance Tools</h3></div>
           <div class="toolbar">
             <button class="green" id="manualCheckInBtn">＋ Manual Check-In</button>
             <button class="purple" id="manualCheckOutBtn">＋ Manual Check-Out</button>
@@ -231,7 +247,6 @@ td{color:#e2e8f0}
           </div>
           <p class="form-hint">Manual entries are clearly marked. Photos and face verification are not recorded for Admin-entered attendance.</p>
         </div>
-
         <div class="panel">
           <div class="toolbar">
             <input type="date" id="attendanceDate">
@@ -243,7 +258,8 @@ td{color:#e2e8f0}
 
       <section class="page hidden" id="page-reports">
         <h1 class="page-title">Monthly Reports</h1>
-        <p class="page-subtitle">Monthly attendance summary from saved records</p>
+        <p class="page-subtitle">Staff-wise attendance summary, including Present, Absent, Incomplete and Leave</p>
+        <div class="notice">Report में हर approved staff के सभी finalized attendance days गिने जाएँगे। Current month में आज के बाद की dates को Absent नहीं माना जाएगा।</div>
         <div class="panel">
           <div class="toolbar">
             <input type="month" id="reportMonth">
@@ -282,7 +298,6 @@ td{color:#e2e8f0}
   <div class="footer">Streets Of Punjab · Secure Staff Attendance Management</div>
 </div>
 
-<!-- PHOTO MODAL -->
 <div id="photoModal" class="modal hidden">
   <div class="modal-box">
     <div class="modal-head"><h3 id="photoTitle">Attendance Photo</h3><button id="closePhoto">Close</button></div>
@@ -290,42 +305,30 @@ td{color:#e2e8f0}
   </div>
 </div>
 
-<!-- MANUAL ATTENDANCE MODAL -->
 <div id="manualModal" class="modal hidden">
   <div class="modal-box">
     <div class="modal-head">
       <h3 id="manualModalTitle">Manual Attendance</h3>
       <button type="button" id="closeManualModal">Close</button>
     </div>
-
     <div class="manual-notice">
       This entry will be saved as an Admin-entered manual attendance record. Please enter the actual time and a clear reason.
     </div>
-
     <form id="manualAttendanceForm">
       <input type="hidden" id="manualAction">
-
       <label>Staff Member</label>
-      <select id="manualStaff" required>
-        <option value="">Select approved staff</option>
-      </select>
-
+      <select id="manualStaff" required><option value="">Select approved staff</option></select>
       <label>Attendance Date</label>
       <input type="date" id="manualAttendanceDate" required>
       <p class="form-hint">The date this attendance record belongs to.</p>
-
       <label>Actual Event Date</label>
       <input type="date" id="manualEventDate" required>
-      <p class="form-hint" id="manualEventHint">For Check-In, this must be the same as the attendance date.</p>
-
+      <p class="form-hint" id="manualEventHint"></p>
       <label>Actual Time</label>
       <input type="time" id="manualEventTime" required>
-
       <label>Reason for Manual Entry</label>
       <textarea id="manualReason" minlength="5" maxlength="500" required placeholder="Enter why this manual attendance entry is required (5–500 characters)"></textarea>
-
       <div id="manualMessage" class="message"></div>
-
       <div class="modal-actions">
         <button type="submit" class="green" id="saveManualBtn">Save Manual Attendance</button>
         <button type="button" class="gray" id="cancelManualBtn">Cancel</button>
@@ -334,7 +337,6 @@ td{color:#e2e8f0}
   </div>
 </div>
 
-<!-- AUDIT HISTORY MODAL -->
 <div id="auditModal" class="modal hidden">
   <div class="modal-box" style="max-width:900px">
     <div class="modal-head">
@@ -348,17 +350,17 @@ td{color:#e2e8f0}
 </div>
 
 <script>
-const SUPABASE_URL = "https://xtmhytrvzfzsgxdgxany.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Ip4Tgf_-8gDAvUgrMVVdxQ_6NpS0dqN";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
+const SUPABASE_URL="https://xtmhytrvzfzsgxdgxany.supabase.co";
+const SUPABASE_KEY="sb_publishable_Ip4Tgf_-8gDAvUgrMVVdxQ_6NpS0dqN";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-let staffRecords = [];
-let attendanceRecords = [];
-let leaveRecords = [];
-let faceRequestRecords = [];
-let officeRecords = [];
-let currentAdmin = null;
+let staffRecords=[];
+let attendanceRecords=[];
+let leaveRecords=[];
+let faceRequestRecords=[];
+let officeRecords=[];
+let currentAdmin=null;
 
 function localDateString(date=new Date()){
   const y=date.getFullYear();
@@ -366,27 +368,34 @@ function localDateString(date=new Date()){
   const d=String(date.getDate()).padStart(2,"0");
   return `${y}-${m}-${d}`;
 }
-function escapeText(value){
-  return String(value ?? "");
+
+/* Attendance date changes at 6:00 AM Asia/Kolkata */
+function attendanceDay(){
+  const parts=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Asia/Kolkata",
+    year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",hourCycle:"h23"
+  }).formatToParts(new Date());
+  const get=type=>Number(parts.find(p=>p.type===type).value);
+  const adjusted=new Date(Date.UTC(get("year"),get("month")-1,get("day"),get("hour")-6));
+  return `${adjusted.getUTCFullYear()}-${String(adjusted.getUTCMonth()+1).padStart(2,"0")}-${String(adjusted.getUTCDate()).padStart(2,"0")}`;
 }
+function escapeText(value){return String(value??"");}
 function showMessage(id,text,type="error"){
-  const el=$(id);
-  el.textContent=text;
-  el.className="message show "+type;
+  const el=$(id);el.textContent=text;el.className="message show "+type;
 }
 function clearMessage(id){
-  $(id).textContent="";
-  $(id).className="message";
+  const el=$(id);el.textContent="";el.className="message";
 }
 function safeDate(value){
   if(!value)return "—";
   const d=new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleString("en-IN");
+  return Number.isNaN(d.getTime())?"—":d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});
 }
 function shortDate(value){
   if(!value)return "—";
-  const d=new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("en-IN");
+  const d=new Date(value+"T00:00:00");
+  return Number.isNaN(d.getTime())?"—":d.toLocaleDateString("en-IN");
 }
 function badge(status){
   const el=document.createElement("span");
@@ -395,49 +404,50 @@ function badge(status){
   return el;
 }
 function cellText(row,value){
-  const td=document.createElement("td");
-  td.textContent=escapeText(value);
-  row.appendChild(td);
-  return td;
+  const td=document.createElement("td");td.textContent=escapeText(value);row.appendChild(td);return td;
 }
 function makeTable(headers,rows){
-  const wrap=document.createElement("div");
-  wrap.className="table-wrap";
+  const wrap=document.createElement("div");wrap.className="table-wrap";
   const table=document.createElement("table");
-  const thead=document.createElement("thead");
-  const tr=document.createElement("tr");
-  headers.forEach(h=>{
-    const th=document.createElement("th");
-    th.textContent=h;
-    tr.appendChild(th);
-  });
-  thead.appendChild(tr);
-  table.appendChild(thead);
+  const thead=document.createElement("thead"),tr=document.createElement("tr");
+  headers.forEach(h=>{const th=document.createElement("th");th.textContent=h;tr.appendChild(th);});
+  thead.appendChild(tr);table.appendChild(thead);
   const tbody=document.createElement("tbody");
   rows.forEach(r=>tbody.appendChild(r));
-  table.appendChild(tbody);
-  wrap.appendChild(table);
-  return wrap;
+  table.appendChild(tbody);wrap.appendChild(table);return wrap;
 }
 
+/* Three-dot navigation */
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
   $("page-"+name).classList.remove("hidden");
-  document.querySelectorAll(".nav-btn").forEach(b=>{
+  document.querySelectorAll(".menu-item[data-page]").forEach(b=>{
     b.classList.toggle("active",b.dataset.page===name);
   });
+  closeMenu();
+  window.scrollTo({top:0,behavior:"smooth"});
 }
-document.querySelectorAll(".nav-btn").forEach(b=>{
+function closeMenu(){
+  $("menuPopup").classList.add("hidden");
+  $("menuBtn").setAttribute("aria-expanded","false");
+}
+$("menuBtn").onclick=()=>{
+  const open=$("menuPopup").classList.toggle("hidden");
+  $("menuBtn").setAttribute("aria-expanded",String(!open));
+};
+document.querySelectorAll(".menu-item[data-page]").forEach(b=>{
   b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+document.addEventListener("click",e=>{
+  if(!$("menuPopup").contains(e.target)&&e.target!==$("menuBtn"))closeMenu();
 });
 
 async function verifyAdmin(user){
   const {data:profile,error}=await db.from("profiles")
     .select("role,account_status,full_name")
     .eq("id",user.id).single();
-
   if(error)throw new Error("Admin profile not found: "+error.message);
-  if(profile.role!=="admin" || profile.account_status!=="approved"){
+  if(profile.role!=="admin"||profile.account_status!=="approved"){
     await db.auth.signOut();
     throw new Error("This account is not an approved admin account.");
   }
@@ -448,22 +458,16 @@ async function verifyAdmin(user){
 }
 
 $("adminLoginForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  clearMessage("loginMessage");
-  $("loginBtn").disabled=true;
-  $("loginBtn").textContent="Please wait...";
+  e.preventDefault();clearMessage("loginMessage");
+  $("loginBtn").disabled=true;$("loginBtn").textContent="Please wait...";
   try{
     const email=$("adminEmail").value.trim().toLowerCase();
     const password=$("adminPassword").value;
     const {data,error}=await db.auth.signInWithPassword({email,password});
     if(error)throw error;
     await verifyAdmin(data.user);
-  }catch(err){
-    showMessage("loginMessage",err.message);
-  }finally{
-    $("loginBtn").disabled=false;
-    $("loginBtn").textContent="Admin Login";
-  }
+  }catch(err){showMessage("loginMessage",err.message);}
+  finally{$("loginBtn").disabled=false;$("loginBtn").textContent="Admin Login";}
 });
 
 async function loadAll(){
@@ -471,66 +475,45 @@ async function loadAll(){
   await Promise.allSettled([
     loadStaff(),
     loadFaceRequests(),
-    loadAttendance($("attendanceDate").value || localDateString()),
+    loadAttendance($("attendanceDate").value||attendanceDay()),
     loadLeaves(),
     loadOffice()
   ]);
   renderDashboard();
 }
-
 async function loadStaff(){
   const {data,error}=await db.from("profiles")
     .select("id,full_name,phone,email,role,account_status,face_status,created_at")
-    .eq("role","staff")
-    .order("created_at",{ascending:false});
-  if(error){
-    showMessage("globalMessage","Unable to load staff list: "+error.message);
-    return;
-  }
+    .eq("role","staff").order("created_at",{ascending:false});
+  if(error){showMessage("globalMessage","Unable to load staff list: "+error.message);return;}
   staffRecords=data||[];
   $("totalCount").textContent=staffRecords.length;
   $("pendingCount").textContent=staffRecords.filter(x=>x.account_status==="pending").length;
-  renderStaff();
-  renderRegistrations();
+  renderStaff();renderRegistrations();populateManualStaff();
 }
-
 async function loadFaceRequests(){
   const list=$("faceRequestList");
-  if(!list)return;
   const {data,error}=await db.from("face_enrollment_requests")
     .select("id,staff_id,status,created_at,reviewed_at")
-    .eq("status","pending")
-    .order("created_at",{ascending:true});
-  if(error){
-    list.textContent="Unable to load face verification requests: "+error.message;
-    return;
-  }
-  faceRequestRecords=data||[];
-  renderFaceRequests();
+    .eq("status","pending").order("created_at",{ascending:true});
+  if(error){list.textContent="Unable to load face verification requests: "+error.message;return;}
+  faceRequestRecords=data||[];renderFaceRequests();
 }
 function renderFaceRequests(){
-  const list=$("faceRequestList");
-  list.replaceChildren();
-  if(!faceRequestRecords.length){
-    list.textContent="There are no pending face verification requests.";
-    return;
-  }
+  const list=$("faceRequestList");list.replaceChildren();
+  if(!faceRequestRecords.length){list.textContent="There are no pending face verification requests.";return;}
   const rows=faceRequestRecords.map(request=>{
     const staff=staffRecords.find(s=>s.id===request.staff_id);
     const tr=document.createElement("tr");
     cellText(tr,staff?.full_name||"Staff record unavailable");
-    cellText(tr,staff?.phone||"—");
-    cellText(tr,staff?.email||"—");
-    cellText(tr,safeDate(request.created_at));
+    cellText(tr,staff?.phone||"—");cellText(tr,staff?.email||"—");cellText(tr,safeDate(request.created_at));
     const status=document.createElement("td");status.appendChild(badge(request.status));tr.append(status);
-    const action=document.createElement("td");
-    const group=document.createElement("div");group.className="action-row";
+    const action=document.createElement("td"),group=document.createElement("div");group.className="action-row";
     const approve=document.createElement("button");approve.className="green";approve.textContent="Approve";
     approve.onclick=()=>reviewFaceRequest(request,"approved",approve);
     const reject=document.createElement("button");reject.className="red";reject.textContent="Reject";
     reject.onclick=()=>reviewFaceRequest(request,"rejected",reject);
-    group.append(approve,reject);action.append(group);tr.append(action);
-    return tr;
+    group.append(approve,reject);action.append(group);tr.append(action);return tr;
   });
   list.appendChild(makeTable(["Staff Name","Mobile","Email","Submitted","Status","Action"],rows));
 }
@@ -538,13 +521,12 @@ async function reviewFaceRequest(request,status,button){
   const staff=staffRecords.find(s=>s.id===request.staff_id);
   const name=staff?.full_name||"this staff member";
   const warning=status==="approved"
-    ? "Approve the first-time face enrollment request for "+name+"? Confirm identity and consent before approving."
-    : "Reject the face enrollment request for "+name+"?";
+    ?"Approve the first-time face enrollment request for "+name+"? Confirm identity and consent before approving."
+    :"Reject the face enrollment request for "+name+"?";
   if(!confirm(warning))return;
   button.disabled=true;
   try{
-    const {error:profileError}=await db.from("profiles")
-      .update({face_status:status})
+    const {error:profileError}=await db.from("profiles").update({face_status:status})
       .eq("id",request.staff_id).eq("role","staff");
     if(profileError)throw profileError;
     const {error:requestError}=await db.from("face_enrollment_requests")
@@ -553,96 +535,79 @@ async function reviewFaceRequest(request,status,button){
     if(requestError)throw requestError;
     showMessage("globalMessage","Face enrollment request "+status+" successfully.","success");
     await Promise.all([loadStaff(),loadFaceRequests()]);
-  }catch(err){
-    showMessage("globalMessage","Unable to review face request: "+err.message);
-    button.disabled=false;
-  }
+  }catch(err){showMessage("globalMessage","Unable to review face request: "+err.message);button.disabled=false;}
 }
 
 function renderDashboard(){
-  const today=localDateString();
-  const todays=attendanceRecords.filter(a=>a.attendance_date===today);
-  const presentIds=new Set(todays.filter(a=>a.check_in || a.status==="present").map(a=>a.staff_id));
+  const today=attendanceDay();
+  const selected=$("attendanceDate").value||today;
+  const todays=attendanceRecords.filter(a=>a.attendance_date===selected);
+  const presentIds=new Set(todays.filter(a=>a.check_in||a.status==="present").map(a=>a.staff_id));
+  const approved=staffRecords.filter(s=>s.account_status==="approved");
+  const leaveIds=new Set();
+  approved.forEach(s=>{
+    const onLeave=leaveRecords.some(l=>l.staff_id===s.id&&l.status==="approved"&&l.start_date<=selected&&l.end_date>=selected);
+    if(onLeave)leaveIds.add(s.id);
+  });
+  const isFinalized=selected<today;
+  const absentCount=isFinalized?Math.max(0,approved.length-presentIds.size-leaveIds.size):"—";
   $("presentCount").textContent=presentIds.size;
-  $("absentCount").textContent="—";
-
-  const dash=$("dashboardAttendance");
-  dash.replaceChildren();
-  if(!todays.length){
-    dash.textContent="No attendance records have been saved for today yet.";
-  }else{
-    const rows=todays.slice(0,8).map(a=>{
-      const tr=document.createElement("tr");
-      const s=staffRecords.find(x=>x.id===a.staff_id);
+  $("absentCount").textContent=absentCount;
+  $("dashboardDateLabel").textContent="Showing attendance date: "+shortDate(selected)+" · Attendance day changes at 6:00 AM IST.";
+  const dash=$("dashboardAttendance");dash.replaceChildren();
+  if(!todays.length){dash.textContent="No attendance records have been saved for this attendance date yet.";}
+  else{
+    const rows=todays.slice(0,10).map(a=>{
+      const tr=document.createElement("tr"),s=staffRecords.find(x=>x.id===a.staff_id);
       cellText(tr,s?.full_name||"Staff");
       cellText(tr,a.check_in?safeDate(a.check_in):"Not checked in");
       cellText(tr,a.check_out?safeDate(a.check_out):"Not checked out");
-      const td=document.createElement("td");td.appendChild(badge(a.status||"present"));tr.appendChild(td);
+      const td=document.createElement("td");td.appendChild(badge(a.check_in&&!a.check_out?"incomplete":a.status||"present"));tr.append(td);
       return tr;
     });
     dash.appendChild(makeTable(["Staff","Check-in","Check-out","Status"],rows));
   }
   const pending=staffRecords.filter(x=>x.account_status==="pending").slice(0,5);
-  const p=$("dashboardPending");
-  p.replaceChildren();
+  const p=$("dashboardPending");p.replaceChildren();
   if(!pending.length)p.textContent="There are no pending registrations.";
   else{
     const rows=pending.map(s=>{
       const tr=document.createElement("tr");
-      cellText(tr,s.full_name);
-      cellText(tr,s.phone||"—");
-      cellText(tr,s.email||"—");
-      cellText(tr,shortDate(s.created_at));
-      return tr;
+      cellText(tr,s.full_name);cellText(tr,s.phone||"—");cellText(tr,s.email||"—");cellText(tr,shortDate(s.created_at));return tr;
     });
     p.appendChild(makeTable(["Staff Name","Mobile","Email","Registered"],rows));
   }
 }
 
 function renderRegistrations(){
-  const list=$("registrationList");
-  list.replaceChildren();
+  const list=$("registrationList");list.replaceChildren();
   const records=staffRecords.filter(s=>s.account_status==="pending");
   if(!records.length){list.textContent="There are no pending registrations.";return;}
   const rows=records.map(s=>{
     const tr=document.createElement("tr");
-    cellText(tr,s.full_name||"Name not available");
-    cellText(tr,s.phone||"Not available");
-    cellText(tr,s.email||"—");
-    cellText(tr,shortDate(s.created_at));
-    const td=document.createElement("td");
-    const actions=document.createElement("div");actions.className="action-row";
+    cellText(tr,s.full_name||"Name not available");cellText(tr,s.phone||"Not available");
+    cellText(tr,s.email||"—");cellText(tr,shortDate(s.created_at));
+    const td=document.createElement("td"),actions=document.createElement("div");actions.className="action-row";
     const approve=document.createElement("button");approve.className="green";approve.textContent="Approve";
     approve.onclick=()=>updateStaff(s.id,"approved",approve);
     const reject=document.createElement("button");reject.className="red";reject.textContent="Reject";
     reject.onclick=()=>updateStaff(s.id,"rejected",reject);
-    actions.append(approve,reject);td.append(actions);tr.append(td);
-    return tr;
+    actions.append(approve,reject);td.append(actions);tr.append(td);return tr;
   });
   list.appendChild(makeTable(["Name","Mobile","Email","Registered","Action"],rows));
 }
-
 async function updateStaff(id,status,button){
   if(!confirm("Are you sure you want to set this staff account to "+status.toUpperCase()+"?"))return;
   button.disabled=true;
-  const {error}=await db.from("profiles")
-    .update({account_status:status})
+  const {error}=await db.from("profiles").update({account_status:status})
     .eq("id",id).eq("role","staff").eq("account_status","pending");
-  if(error){
-    showMessage("globalMessage","Unable to update status: "+error.message);
-    button.disabled=false;
-    return;
-  }
+  if(error){showMessage("globalMessage","Unable to update status: "+error.message);button.disabled=false;return;}
   showMessage("globalMessage","Staff status "+status.toUpperCase()+" successfully updated.","success");
-  await loadStaff();
-  renderDashboard();
+  await loadStaff();renderDashboard();
 }
-
 function renderStaff(){
-  const list=$("staffList");
-  list.replaceChildren();
-  const filter=$("staffFilter").value;
-  const q=$("staffSearch").value.trim().toLowerCase();
+  const list=$("staffList");list.replaceChildren();
+  const filter=$("staffFilter").value,q=$("staffSearch").value.trim().toLowerCase();
   const records=staffRecords.filter(s=>{
     const matchesStatus=filter==="all"||s.account_status===filter;
     const matchesText=(s.full_name||"").toLowerCase().includes(q)||(s.phone||"").toLowerCase().includes(q)||(s.email||"").toLowerCase().includes(q);
@@ -651,12 +616,8 @@ function renderStaff(){
   if(!records.length){list.textContent="No staff members found.";return;}
   const rows=records.map(s=>{
     const tr=document.createElement("tr");
-    cellText(tr,s.full_name||"—");
-    cellText(tr,s.phone||"—");
-    cellText(tr,s.email||"—");
-    cellText(tr,shortDate(s.created_at));
-    const td=document.createElement("td");td.appendChild(badge(s.account_status));tr.append(td);
-    return tr;
+    cellText(tr,s.full_name||"—");cellText(tr,s.phone||"—");cellText(tr,s.email||"—");cellText(tr,shortDate(s.created_at));
+    const td=document.createElement("td");td.appendChild(badge(s.account_status));tr.append(td);return tr;
   });
   list.appendChild(makeTable(["Name","Mobile","Email","Registration Date","Status"],rows));
 }
@@ -667,157 +628,82 @@ async function loadAttendance(date){
   $("attendanceDate").value=date;
   const {data,error}=await db.from("attendance")
     .select("id,staff_id,attendance_date,check_in,check_out,check_in_photo,check_out_photo,status,check_in_face_verified,check_out_face_verified,check_in_liveness_verified,check_out_liveness_verified,work_duration_minutes,check_in_manual,check_out_manual")
-    .eq("attendance_date",date)
-    .order("check_in",{ascending:true});
-  if(error){
-    $("attendanceList").textContent="Unable to load attendance: "+error.message;
-    attendanceRecords=[];
-    return;
-  }
-  attendanceRecords=data||[];
-  renderAttendance();
+    .eq("attendance_date",date).order("check_in",{ascending:true});
+  if(error){$("attendanceList").textContent="Unable to load attendance: "+error.message;attendanceRecords=[];return;}
+  attendanceRecords=data||[];renderAttendance();renderDashboard();
 }
-
 function renderAttendance(){
-  const list=$("attendanceList");
-  list.replaceChildren();
-  if(!attendanceRecords.length){
-    list.textContent="No attendance records found for this date.";
-    return;
-  }
+  const list=$("attendanceList");list.replaceChildren();
+  if(!attendanceRecords.length){list.textContent="No attendance records found for this date.";return;}
   const rows=attendanceRecords.map(a=>{
-    const tr=document.createElement("tr");
-    const staff=staffRecords.find(s=>s.id===a.staff_id);
+    const tr=document.createElement("tr"),staff=staffRecords.find(s=>s.id===a.staff_id);
     cellText(tr,staff?.full_name||"Unknown Staff");
-
     const inCell=cellText(tr,a.check_in?safeDate(a.check_in):"—");
-    if(a.check_in_manual){
-      const tag=document.createElement("span");
-      tag.className="badge manual";
-      tag.textContent="MANUAL";
-      inCell.appendChild(document.createElement("br"));
-      inCell.appendChild(tag);
-    }
-
+    if(a.check_in_manual){const tag=badge("manual");tag.textContent="MANUAL";inCell.append(document.createElement("br"),tag);}
     const outCell=cellText(tr,a.check_out?safeDate(a.check_out):"—");
-    if(a.check_out_manual){
-      const tag=document.createElement("span");
-      tag.className="badge manual";
-      tag.textContent="MANUAL";
-      outCell.appendChild(document.createElement("br"));
-      outCell.appendChild(tag);
-    }
-
+    if(a.check_out_manual){const tag=badge("manual");tag.textContent="MANUAL";outCell.append(document.createElement("br"),tag);}
     const mins=a.work_duration_minutes;
     cellText(tr,mins==null?(a.check_out?"—":"In progress"):`${Math.floor(mins/60)}h ${mins%60}m`);
-
     const status=document.createElement("td");
-    status.appendChild(badge(a.status||"present"));
-    if(a.check_in_manual||a.check_out_manual){
-      const manualTag=document.createElement("span");
-      manualTag.className="badge manual";
-      manualTag.textContent="MANUAL ENTRY";
-      status.appendChild(document.createElement("br"));
-      status.appendChild(manualTag);
-    }
+    status.appendChild(badge(a.check_in&&!a.check_out?"incomplete":a.status||"present"));
+    if(a.check_in_manual||a.check_out_manual){const tag=badge("manual");tag.textContent="MANUAL ENTRY";status.append(document.createElement("br"),tag);}
     tr.append(status);
-
-    const photos=document.createElement("td");
-    const group=document.createElement("div");group.className="action-row";
+    const photos=document.createElement("td"),group=document.createElement("div");group.className="action-row";
     const inBtn=document.createElement("button");inBtn.className="photo-btn";inBtn.textContent="Check-in Photo";
-    inBtn.disabled=!a.check_in_photo;
-    inBtn.onclick=()=>openAttendancePhoto(a.check_in_photo,"Check-in Photo");
+    inBtn.disabled=!a.check_in_photo;inBtn.onclick=()=>openAttendancePhoto(a.check_in_photo,"Check-in Photo");
     const outBtn=document.createElement("button");outBtn.className="photo-btn";outBtn.textContent="Check-out Photo";
-    outBtn.disabled=!a.check_out_photo;
-    outBtn.onclick=()=>openAttendancePhoto(a.check_out_photo,"Check-out Photo");
+    outBtn.disabled=!a.check_out_photo;outBtn.onclick=()=>openAttendancePhoto(a.check_out_photo,"Check-out Photo");
     group.append(inBtn,outBtn);photos.append(group);tr.append(photos);
-
     const verify=document.createElement("td");
     verify.textContent="Face: "+(a.check_in_face_verified?"Yes":"No")+" | Liveness: "+(a.check_in_liveness_verified?"Yes":"No");
-    tr.append(verify);
-    return tr;
+    tr.append(verify);return tr;
   });
   list.appendChild(makeTable(["Staff","Check-in","Check-out","Duty Hours","Status","Photos","Verification"],rows));
 }
-
 async function openAttendancePhoto(path,title){
   if(!path)return;
-  $("photoTitle").textContent=title;
-  $("photoContent").textContent="Loading photo...";
+  $("photoTitle").textContent=title;$("photoContent").textContent="Loading photo...";
   $("photoModal").classList.remove("hidden");
   try{
     let url=path;
     if(!/^https?:\/\//i.test(path)){
-      let clean=String(path).replace(/^attendance-photos\//,"").replace(/^\/+/,"");
+      const clean=String(path).replace(/^attendance-photos\//,"").replace(/^\/+/,"");
       const {data,error}=await db.storage.from("attendance-photos").createSignedUrl(clean,1800);
-      if(error)throw error;
-      url=data.signedUrl;
+      if(error)throw error;url=data.signedUrl;
     }
-    const img=document.createElement("img");
-    img.src=url;img.alt=title;img.className="photo-preview";
+    const img=document.createElement("img");img.src=url;img.alt=title;img.className="photo-preview";
     img.onerror=()=>{$("photoContent").textContent="Unable to display photo. Please check storage permissions and the file path.";};
     $("photoContent").replaceChildren(img);
-  }catch(err){
-    $("photoContent").textContent="Photo is unavailable: "+err.message;
-  }
+  }catch(err){$("photoContent").textContent="Photo is unavailable: "+err.message;}
 }
 $("closePhoto").onclick=()=>$("photoModal").classList.add("hidden");
-$("photoModal").addEventListener("click",e=>{
-  if(e.target===$("photoModal"))$("photoModal").classList.add("hidden");
-});
-$("attendanceSearchBtn").onclick=()=>loadAttendance($("attendanceDate").value||localDateString());
+$("photoModal").addEventListener("click",e=>{if(e.target===$("photoModal"))$("photoModal").classList.add("hidden");});
+$("attendanceSearchBtn").onclick=()=>loadAttendance($("attendanceDate").value||attendanceDay());
 
-/* =====================================================
-   ADMIN MANUAL ATTENDANCE
-===================================================== */
-
+/* Manual attendance */
 function populateManualStaff(){
-  const select=$("manualStaff");
-  select.replaceChildren();
-  const first=document.createElement("option");
-  first.value="";
-  first.textContent="Select approved staff";
-  select.appendChild(first);
-
-  const approved=staffRecords.filter(s=>
-    s.role==="staff" && s.account_status==="approved"
-  );
-
-  approved.forEach(s=>{
-    const option=document.createElement("option");
-    option.value=s.id;
-    option.textContent=(s.full_name||"Unnamed Staff")+(s.phone?" — "+s.phone:"");
-    select.appendChild(option);
+  const select=$("manualStaff");select.replaceChildren();
+  const first=document.createElement("option");first.value="";first.textContent="Select approved staff";select.appendChild(first);
+  staffRecords.filter(s=>s.role==="staff"&&s.account_status==="approved").forEach(s=>{
+    const option=document.createElement("option");option.value=s.id;
+    option.textContent=(s.full_name||"Unnamed Staff")+(s.phone?" — "+s.phone:"");select.appendChild(option);
   });
 }
-
 function openManualModal(action){
-  if(!currentAdmin){
-    showMessage("globalMessage","Please log in as an approved Admin.");
-    return;
-  }
-
+  if(!currentAdmin){showMessage("globalMessage","Please log in as an approved Admin.");return;}
   populateManualStaff();
-
-  const selectedDate=$("attendanceDate").value||localDateString();
+  const selectedDate=$("attendanceDate").value||attendanceDay();
   $("manualAction").value=action;
   $("manualModalTitle").textContent=action==="check_in"?"Manual Check-In":"Manual Check-Out";
   $("manualAttendanceDate").value=selectedDate;
   $("manualEventDate").value=selectedDate;
-  $("manualEventTime").value="";
-  $("manualStaff").value="";
-  $("manualReason").value="";
+  $("manualEventTime").value="";$("manualStaff").value="";$("manualReason").value="";
   clearMessage("manualMessage");
-
-  if(action==="check_in"){
-    $("manualEventHint").textContent="For Check-In, the actual event date must match the attendance date.";
-  }else{
-    $("manualEventHint").textContent="For Check-Out, this can be the next calendar day if the staff member worked past midnight. Attendance Date remains the original shift date.";
-  }
-
+  $("manualEventHint").textContent=action==="check_in"
+    ?"For Check-In, the actual event date must match the attendance date."
+    :"For Check-Out, this can be the next calendar day if the staff member worked past midnight. Attendance Date remains the original shift date.";
   $("manualModal").classList.remove("hidden");
 }
-
 $("manualCheckInBtn").onclick=()=>openManualModal("check_in");
 $("manualCheckOutBtn").onclick=()=>openManualModal("check_out");
 
@@ -827,203 +713,92 @@ function localDateTimeToISO(dateValue,timeValue){
   if(Number.isNaN(localDate.getTime()))return null;
   return localDate.toISOString();
 }
-
 $("manualAttendanceForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  clearMessage("manualMessage");
-
-  if(!currentAdmin){
-    showMessage("manualMessage","Admin session is not available. Please log in again.");
-    return;
-  }
-
-  const action=$("manualAction").value;
-  const staffId=$("manualStaff").value;
-  const attendanceDate=$("manualAttendanceDate").value;
-  const eventDate=$("manualEventDate").value;
-  const eventTime=$("manualEventTime").value;
-  const reason=$("manualReason").value.trim();
-
-  if(!staffId||!attendanceDate||!eventDate||!eventTime){
-    showMessage("manualMessage","Please complete all required fields.");
-    return;
-  }
-
-  if(action!=="check_in"&&action!=="check_out"){
-    showMessage("manualMessage","Invalid attendance action.");
-    return;
-  }
-
-  if(action==="check_in"&&eventDate!==attendanceDate){
-    showMessage("manualMessage","For Manual Check-In, Event Date must match Attendance Date.");
-    return;
-  }
-
-  if(reason.length<5||reason.length>500){
-    showMessage("manualMessage","Reason must contain between 5 and 500 characters.");
-    return;
-  }
-
+  e.preventDefault();clearMessage("manualMessage");
+  if(!currentAdmin){showMessage("manualMessage","Admin session is not available. Please log in again.");return;}
+  const action=$("manualAction").value,staffId=$("manualStaff").value;
+  const attendanceDate=$("manualAttendanceDate").value,eventDate=$("manualEventDate").value;
+  const eventTime=$("manualEventTime").value,reason=$("manualReason").value.trim();
+  if(!staffId||!attendanceDate||!eventDate||!eventTime){showMessage("manualMessage","Please complete all required fields.");return;}
+  if(action!=="check_in"&&action!=="check_out"){showMessage("manualMessage","Invalid attendance action.");return;}
+  if(action==="check_in"&&eventDate!==attendanceDate){showMessage("manualMessage","For Manual Check-In, Event Date must match Attendance Date.");return;}
+  if(reason.length<5||reason.length>500){showMessage("manualMessage","Reason must contain between 5 and 500 characters.");return;}
   const eventISO=localDateTimeToISO(eventDate,eventTime);
-  if(!eventISO){
-    showMessage("manualMessage","Please enter a valid date and time.");
-    return;
-  }
-
-  if(new Date(eventISO)>new Date()){
-    showMessage("manualMessage","Future attendance times are not allowed.");
-    return;
-  }
-
+  if(!eventISO){showMessage("manualMessage","Please enter a valid date and time.");return;}
+  if(new Date(eventISO)>new Date()){showMessage("manualMessage","Future attendance times are not allowed.");return;}
   const selectedStaff=staffRecords.find(s=>s.id===staffId);
   const actionLabel=action==="check_in"?"Manual Check-In":"Manual Check-Out";
-
-  if(!confirm(
-    "Confirm "+actionLabel+" for "+(selectedStaff?.full_name||"selected staff")+
-    "?\nAttendance Date: "+attendanceDate+
-    "\nActual Event: "+eventDate+" "+eventTime+
-    "\nReason: "+reason
-  ))return;
-
-  const button=$("saveManualBtn");
-  button.disabled=true;
-  button.textContent="Saving...";
-
+  if(!confirm("Confirm "+actionLabel+" for "+(selectedStaff?.full_name||"selected staff")+
+    "?\nAttendance Date: "+attendanceDate+"\nActual Event: "+eventDate+" "+eventTime+"\nReason: "+reason))return;
+  const button=$("saveManualBtn");button.disabled=true;button.textContent="Saving...";
   try{
     const {data,error}=await db.rpc("admin_manual_attendance",{
-      p_action:action,
-      p_staff_id:staffId,
-      p_attendance_date:attendanceDate,
-      p_event_time:eventISO,
-      p_reason:reason
+      p_action:action,p_staff_id:staffId,p_attendance_date:attendanceDate,
+      p_event_time:eventISO,p_reason:reason
     });
-
     if(error)throw error;
-
     $("manualModal").classList.add("hidden");
-    showMessage(
-      "globalMessage",
-      actionLabel+" saved successfully for "+(selectedStaff?.full_name||"staff member")+".",
-      "success"
-    );
-
+    showMessage("globalMessage",actionLabel+" saved successfully for "+(selectedStaff?.full_name||"staff member")+".","success");
     await loadAttendance($("attendanceDate").value||attendanceDate);
     renderDashboard();
-
-  }catch(err){
-    showMessage("manualMessage",err.message||"Unable to save manual attendance.");
-  }finally{
-    button.disabled=false;
-    button.textContent="Save Manual Attendance";
-  }
+  }catch(err){showMessage("manualMessage",err.message||"Unable to save manual attendance.");}
+  finally{button.disabled=false;button.textContent="Save Manual Attendance";}
 });
-
-function closeManualModal(){
-  $("manualModal").classList.add("hidden");
-}
+function closeManualModal(){$("manualModal").classList.add("hidden");}
 $("closeManualModal").onclick=closeManualModal;
 $("cancelManualBtn").onclick=closeManualModal;
-$("manualModal").addEventListener("click",e=>{
-  if(e.target===$("manualModal"))closeManualModal();
-});
+$("manualModal").addEventListener("click",e=>{if(e.target===$("manualModal"))closeManualModal();});
 
-/* =====================================================
-   MANUAL ATTENDANCE AUDIT HISTORY
-===================================================== */
-
+/* Manual audit history */
 async function loadManualAudit(){
-  const list=$("auditList");
-  list.textContent="Loading audit history...";
-  clearMessage("auditMessage");
-
+  const list=$("auditList");list.textContent="Loading audit history...";clearMessage("auditMessage");
   try{
     const {data,error}=await db.from("attendance_manual_audit")
       .select("id,admin_id,staff_id,attendance_id,action,attendance_date,event_time,reason,created_at")
-      .order("created_at",{ascending:false})
-      .limit(100);
-
+      .order("created_at",{ascending:false}).limit(100);
     if(error)throw error;
-
     const records=data||[];
-    if(!records.length){
-      list.textContent="No manual attendance entries have been recorded yet.";
-      return;
-    }
-
+    if(!records.length){list.textContent="No manual attendance entries have been recorded yet.";return;}
     const profileIds=[...new Set(records.flatMap(r=>[r.admin_id,r.staff_id]).filter(Boolean))];
     let profileMap=new Map();
-
     if(profileIds.length){
       const {data:profiles,error:profileError}=await db.from("profiles")
-        .select("id,full_name,role")
-        .in("id",profileIds);
-
-      if(!profileError){
-        (profiles||[]).forEach(p=>profileMap.set(p.id,p));
-      }
+        .select("id,full_name,role").in("id",profileIds);
+      if(!profileError)(profiles||[]).forEach(p=>profileMap.set(p.id,p));
     }
-
     const rows=records.map(record=>{
-      const tr=document.createElement("tr");
-      const staff=profileMap.get(record.staff_id);
-      const admin=profileMap.get(record.admin_id);
-
+      const tr=document.createElement("tr"),staff=profileMap.get(record.staff_id),admin=profileMap.get(record.admin_id);
       cellText(tr,admin?.full_name||(record.admin_id===currentAdmin?.id?currentAdmin.full_name:"Admin"));
       cellText(tr,staff?.full_name||"Staff record unavailable");
-      const actionCell=document.createElement("td");
-      const actionBadge=document.createElement("span");
-      actionBadge.className="badge manual";
+      const actionCell=document.createElement("td"),actionBadge=badge("manual");
       actionBadge.textContent=String(record.action||"").replace("_"," ").toUpperCase();
-      actionCell.appendChild(actionBadge);
-      tr.appendChild(actionCell);
-
-      cellText(tr,record.attendance_date||"—");
-      cellText(tr,safeDate(record.event_time));
-      cellText(tr,record.reason||"—");
-      cellText(tr,safeDate(record.created_at));
-      return tr;
+      actionCell.appendChild(actionBadge);tr.append(actionCell);
+      cellText(tr,record.attendance_date||"—");cellText(tr,safeDate(record.event_time));
+      cellText(tr,record.reason||"—");cellText(tr,safeDate(record.created_at));return tr;
     });
-
     list.replaceChildren();
-    list.appendChild(makeTable(
-      ["Admin","Staff","Action","Attendance Date","Actual Event Time","Reason","Entry Created"],
-      rows
-    ));
-
-  }catch(err){
-    list.textContent="Unable to load audit history: "+err.message;
-  }
+    list.appendChild(makeTable(["Admin","Staff","Action","Attendance Date","Actual Event Time","Reason","Entry Created"],rows));
+  }catch(err){list.textContent="Unable to load audit history: "+err.message;}
 }
-
-$("manualAuditBtn").onclick=async()=>{
-  $("auditModal").classList.remove("hidden");
-  await loadManualAudit();
-};
+$("manualAuditBtn").onclick=async()=>{$("auditModal").classList.remove("hidden");await loadManualAudit();};
 $("closeAuditModal").onclick=()=>$("auditModal").classList.add("hidden");
-$("auditModal").addEventListener("click",e=>{
-  if(e.target===$("auditModal"))$("auditModal").classList.add("hidden");
-});
+$("auditModal").addEventListener("click",e=>{if(e.target===$("auditModal"))$("auditModal").classList.add("hidden");});
 
+/* Leave requests */
 async function loadLeaves(){
   const {data,error}=await db.from("leave_requests")
     .select("id,staff_id,start_date,end_date,reason,status,created_at")
     .order("created_at",{ascending:false});
-  if(error){
-    $("leaveList").textContent="Unable to load leave requests: "+error.message;
-    return;
-  }
-  leaveRecords=data||[];
-  renderLeaves();
+  if(error){$("leaveList").textContent="Unable to load leave requests: "+error.message;return;}
+  leaveRecords=data||[];renderLeaves();
 }
 function renderLeaves(){
-  const list=$("leaveList");
-  list.replaceChildren();
+  const list=$("leaveList");list.replaceChildren();
   const filter=$("leaveFilter").value;
   const records=leaveRecords.filter(x=>filter==="all"||x.status===filter);
   if(!records.length){list.textContent="No leave requests found.";return;}
   const rows=records.map(l=>{
-    const tr=document.createElement("tr");
-    const s=staffRecords.find(x=>x.id===l.staff_id);
+    const tr=document.createElement("tr"),s=staffRecords.find(x=>x.id===l.staff_id);
     cellText(tr,s?.full_name||"Unknown Staff");
     cellText(tr,shortDate(l.start_date)+" – "+shortDate(l.end_date));
     cellText(tr,l.reason||"—");
@@ -1037,8 +812,7 @@ function renderLeaves(){
       no.onclick=()=>updateLeave(l.id,"rejected",no);
       actions.append(yes,no);td.append(actions);
     }else td.textContent="—";
-    tr.append(td);
-    return tr;
+    tr.append(td);return tr;
   });
   list.appendChild(makeTable(["Staff","Dates","Reason","Status","Action"],rows));
 }
@@ -1046,39 +820,29 @@ async function updateLeave(id,status,button){
   if(!confirm("Are you sure you want to set this leave request to "+status.toUpperCase()+"?"))return;
   button.disabled=true;
   const {error}=await db.from("leave_requests").update({status}).eq("id",id);
-  if(error){
-    showMessage("globalMessage","Leave Unable to update status: "+error.message);
-    button.disabled=false;return;
-  }
+  if(error){showMessage("globalMessage","Leave unable to update status: "+error.message);button.disabled=false;return;}
   showMessage("globalMessage","Leave request successfully updated.","success");
-  await loadLeaves();
+  await loadLeaves();renderDashboard();
 }
 $("leaveFilter").addEventListener("change",renderLeaves);
 
+/* Office details */
 async function loadOffice(){
   const {data,error}=await db.from("office_locations")
     .select("id,location_name,latitude,longitude,radius_meters,is_active,created_at")
     .order("created_at",{ascending:false});
-  if(error){
-    $("officeDetails").textContent="Unable to load office settings: "+error.message;
-    return;
-  }
-  officeRecords=data||[];
-  renderOffice();
+  if(error){$("officeDetails").textContent="Unable to load office settings: "+error.message;return;}
+  officeRecords=data||[];renderOffice();
 }
 function renderOffice(){
-  const box=$("officeDetails");
-  box.replaceChildren();
+  const box=$("officeDetails");box.replaceChildren();
   if(!officeRecords.length){box.textContent="No office location has been configured.";return;}
   officeRecords.forEach(o=>{
     const card=document.createElement("div");card.className="detail-grid";
     const fields=[
-      ["Office Name",o.location_name],
-      ["Status",o.is_active?"Active":"Inactive"],
-      ["Latitude",o.latitude],
-      ["Longitude",o.longitude],
-      ["Attendance Radius",o.radius_meters+" metres"],
-      ["Location ID",o.id]
+      ["Office Name",o.location_name],["Status",o.is_active?"Active":"Inactive"],
+      ["Latitude",o.latitude],["Longitude",o.longitude],
+      ["Attendance Radius",o.radius_meters+" metres"],["Location ID",o.id]
     ];
     fields.forEach(([label,value])=>{
       const d=document.createElement("div");d.className="detail";
@@ -1090,29 +854,71 @@ function renderOffice(){
   });
 }
 
+/* Monthly report calculations */
+function dateAdd(dateString,days){
+  const [y,m,d]=dateString.split("-").map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+days));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,"0")}-${String(dt.getUTCDate()).padStart(2,"0")}`;
+}
+function dateRange(start,end){
+  const result=[];
+  for(let d=start;d<=end;d=dateAdd(d,1))result.push(d);
+  return result;
+}
 async function generateReport(){
   const month=$("reportMonth").value;
   if(!month){$("reportList").textContent="Please select a month first.";return;}
   const start=month+"-01";
   const [y,m]=month.split("-").map(Number);
-  const end=new Date(y,m,1);
-  const endStr=localDateString(end);
+  const endExclusive=dateAdd(start,new Date(Date.UTC(y,m,0)).getUTCDate());
+  const lastDate=dateAdd(endExclusive,-1);
+  const todayAttendance=attendanceDay();
+  const reportEnd=lastDate<todayAttendance?lastDate:(todayAttendance<start?null:todayAttendance);
+  if(!reportEnd){
+    $("reportSummary").replaceChildren();
+    $("reportList").textContent="This month has no finalized or active attendance days yet.";
+    return;
+  }
+  $("reportList").textContent="Generating report...";
   const {data,error}=await db.from("attendance")
     .select("id,staff_id,attendance_date,check_in,check_out,status")
-    .gte("attendance_date",start)
-    .lt("attendance_date",endStr)
-    .order("attendance_date",{ascending:false});
+    .gte("attendance_date",start).lt("attendance_date",endExclusive)
+    .order("attendance_date",{ascending:true});
   if(error){$("reportList").textContent="Unable to load report: "+error.message;return;}
-  const rows=data||[];
-  const present=rows.filter(x=>x.status==="present").length;
-  const half=rows.filter(x=>x.status==="half_day").length;
-  const leave=rows.filter(x=>x.status==="leave").length;
-  $("reportSummary").innerHTML="";
+  const records=data||[];
+  const dates=dateRange(start,reportEnd);
+  const approvedStaff=staffRecords.filter(s=>s.role==="staff"&&s.account_status==="approved");
+  const recordMap=new Map();
+  records.forEach(r=>recordMap.set(r.staff_id+"|"+r.attendance_date,r));
+  const summaries=[];
+  let totalPresent=0,totalAbsent=0,totalIncomplete=0,totalLeave=0,totalDays=0;
+  approvedStaff.forEach(staff=>{
+    let present=0,absent=0,incomplete=0,leave=0;
+    dates.forEach(date=>{
+      const onLeave=leaveRecords.some(l=>l.staff_id===staff.id&&l.status==="approved"&&l.start_date<=date&&l.end_date>=date);
+      const rec=recordMap.get(staff.id+"|"+date);
+      if(onLeave){leave++;return;}
+      if(rec&&(rec.check_in||rec.check_out)){
+        if(rec.check_in&&!rec.check_out){incomplete++;return;}
+        if(rec.status==="leave"){leave++;return;}
+        if(rec.status==="half_day"){present++;return;}
+        if(rec.check_in&&rec.check_out){present++;return;}
+        absent++;return;
+      }
+      absent++;
+    });
+    const counted=present+absent+incomplete+leave;
+    totalPresent+=present;totalAbsent+=absent;totalIncomplete+=incomplete;totalLeave+=leave;totalDays+=counted;
+    summaries.push({staff,present,absent,incomplete,leave,counted});
+  });
+  $("reportSummary").replaceChildren();
   [
-    ["Attendance Records",rows.length],
-    ["Present",present],
-    ["Half Days",half],
-    ["Leave",leave]
+    ["Staff",approvedStaff.length],
+    ["Present",totalPresent],
+    ["Absent",totalAbsent],
+    ["Incomplete",totalIncomplete],
+    ["Leave",totalLeave],
+    ["Staff-Days",totalDays]
   ].forEach(([label,value])=>{
     const d=document.createElement("div");d.className="stat";
     const sm=document.createElement("small");sm.textContent=label;
@@ -1120,37 +926,34 @@ async function generateReport(){
     d.append(sm,strong);$("reportSummary").append(d);
   });
   const list=$("reportList");list.replaceChildren();
-  if(!rows.length){list.textContent="No attendance records found for this month.";return;}
-  const grouped=new Map();
-  rows.forEach(a=>{
-    if(!grouped.has(a.staff_id))grouped.set(a.staff_id,[]);
-    grouped.get(a.staff_id).push(a);
-  });
-  const tableRows=[];
-  grouped.forEach((items,id)=>{
-    const s=staffRecords.find(x=>x.id===id);
+  const info=document.createElement("p");info.className="report-note";
+  info.textContent="Report period: "+shortDate(start)+" to "+shortDate(reportEnd)+". Future dates are excluded. Absent days are inferred from approved staff with no attendance record and no approved leave.";
+  list.appendChild(info);
+  if(!summaries.length){list.append("No approved staff members found.");return;}
+  const rows=summaries.map(item=>{
     const tr=document.createElement("tr");
-    cellText(tr,s?.full_name||"Unknown Staff");
-    cellText(tr,items.length);
-    cellText(tr,items.filter(x=>x.status==="present").length);
-    cellText(tr,items.filter(x=>x.status==="half_day").length);
-    cellText(tr,items.filter(x=>x.status==="leave").length);
-    tableRows.push(tr);
+    cellText(tr,item.staff.full_name||"Unnamed Staff");
+    cellText(tr,item.counted);cellText(tr,item.present);cellText(tr,item.absent);
+    cellText(tr,item.incomplete);cellText(tr,item.leave);
+    const pct=item.counted?Math.round(item.present/item.counted*100)+"%":"—";
+    cellText(tr,pct);return tr;
   });
-  list.appendChild(makeTable(["Staff","Records","Present","Half Days","Leave"],tableRows));
+  list.appendChild(makeTable(["Staff","Days Counted","Present","Absent","Incomplete","Leave","Present %"],rows));
 }
 $("reportSearchBtn").onclick=generateReport;
 
-$("refreshBtn").onclick=loadAll;
-$("logoutBtn").onclick=async()=>{
-  await db.auth.signOut();
-  currentAdmin=null;
-  staffRecords=[];attendanceRecords=[];leaveRecords=[];
-  $("appSection").classList.add("hidden");
-  $("loginSection").classList.remove("hidden");
-  $("adminPassword").value="";
-  clearMessage("loginMessage");
+$("refreshBtn").onclick=async()=>{
+  $("refreshBtn").disabled=true;$("refreshBtn").textContent="Refreshing...";
+  try{await loadAll();}finally{$("refreshBtn").disabled=false;$("refreshBtn").textContent="↻ Refresh";}
 };
+async function logoutAdmin(){
+  await db.auth.signOut();currentAdmin=null;
+  staffRecords=[];attendanceRecords=[];leaveRecords=[];
+  $("appSection").classList.add("hidden");$("loginSection").classList.remove("hidden");
+  $("adminPassword").value="";clearMessage("loginMessage");closeMenu();
+}
+$("logoutBtn")?.addEventListener("click",logoutAdmin);
+$("menuLogout").onclick=logoutAdmin;
 
 async function restoreSession(){
   try{
@@ -1158,14 +961,12 @@ async function restoreSession(){
     if(error)throw error;
     if(data.session)await verifyAdmin(data.session.user);
   }catch(err){
-    $("appSection").classList.add("hidden");
-    $("loginSection").classList.remove("hidden");
+    $("appSection").classList.add("hidden");$("loginSection").classList.remove("hidden");
     showMessage("loginMessage",err.message);
   }
 }
-
-$("attendanceDate").value=localDateString();
-$("reportMonth").value=localDateString().slice(0,7);
+$("attendanceDate").value=attendanceDay();
+$("reportMonth").value=attendanceDay().slice(0,7);
 restoreSession();
 </script>
 </body>
