@@ -287,9 +287,50 @@ function msg(id,text,type="error"){
   const el=$(id);el.textContent=text;el.className="msg show "+type;
 }
 function clear(id){const el=$(id);el.textContent="";el.className="msg";}
+
+/* Actual Indian calendar date: used for photo storage and leave dates */
 function dateNow(){
-  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  return new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Kolkata",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).format(new Date());
 }
+
+/*
+  Attendance day starts at 6:00 AM IST.
+  Before 6 AM, the attendance date is the previous calendar date.
+*/
+function attendanceDay(){
+  const parts=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Asia/Kolkata",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit",
+    hour:"2-digit",
+    hourCycle:"h23"
+  }).formatToParts(new Date());
+
+  const get=type=>Number(parts.find(p=>p.type===type)?.value);
+  const year=get("year");
+  const month=get("month");
+  const day=get("day");
+  const hour=get("hour");
+
+  const localDate=new Date(Date.UTC(year,month-1,day));
+
+  if(hour<6){
+    localDate.setUTCDate(localDate.getUTCDate()-1);
+  }
+
+  return [
+    localDate.getUTCFullYear(),
+    String(localDate.getUTCMonth()+1).padStart(2,"0"),
+    String(localDate.getUTCDate()).padStart(2,"0")
+  ].join("-");
+}
+
 function fmt(v){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}):"—";}
 function formatDuration(n){
   n=Math.max(0,Number(n)||0);
@@ -332,20 +373,30 @@ async function enter(authUser){
   const {data:p,error}=await db.from("profiles")
     .select("id,full_name,phone,role,account_status")
     .eq("id",authUser.id).single();
+
   if(error)throw new Error("Unable to load staff profile: "+error.message);
+
   if(p.role!=="staff"){
     await db.auth.signOut();
     throw new Error("This portal is for Staff accounts only. Use the Admin portal.");
   }
+
   user=authUser;profile=p;
   $("authView").classList.add("hidden");
   $("appView").classList.remove("hidden");
   hideViews();
+
   if(p.account_status==="pending"){
     $("pendingText").textContent=`Hello ${p.full_name||"Staff"}, your registration is waiting for Admin approval.`;
-    $("pendingView").classList.remove("hidden");return;
+    $("pendingView").classList.remove("hidden");
+    return;
   }
-  if(p.account_status==="rejected"){$("rejectedView").classList.remove("hidden");return;}
+
+  if(p.account_status==="rejected"){
+    $("rejectedView").classList.remove("hidden");
+    return;
+  }
+
   if(p.account_status!=="approved")throw new Error("Unknown account status. Contact Admin.");
 
   $("dashboard").classList.remove("hidden");
@@ -353,6 +404,7 @@ async function enter(authUser){
   $("accountName").textContent=p.full_name||"—";
   $("accountEmail").textContent=authUser.email||"—";
   $("accountPhone").textContent=p.phone||"—";
+
   resetVerification();
   await loadData();
 }
@@ -368,31 +420,53 @@ async function loadData(){
 
 /* Attendance records */
 async function attendance(){
-  attendanceLoaded=false;todayAttendance=null;
-  $("todayStatus").textContent="Loading today's attendance...";
+  attendanceLoaded=false;
+  todayAttendance=null;
+  $("todayStatus").textContent="Loading attendance...";
   $("attendanceHistory").textContent="Loading attendance history...";
   updateFlow();
 
-  const today=dateNow();
+  /*
+    IMPORTANT:
+    Use attendanceDay() for database attendance_date queries.
+    Do not use calendar date here.
+  */
+  const today=attendanceDay();
+
   const [historyResult,todayResult]=await Promise.all([
-    db.from("attendance").select("id,attendance_date,check_in,check_out,status,work_duration_minutes")
-      .eq("staff_id",user.id).order("attendance_date",{ascending:false}).limit(30),
-    db.from("attendance").select("id,attendance_date,check_in,check_out,status,work_duration_minutes")
-      .eq("staff_id",user.id).eq("attendance_date",today).maybeSingle()
+    db.from("attendance")
+      .select("id,attendance_date,check_in,check_out,status,work_duration_minutes")
+      .eq("staff_id",user.id)
+      .order("attendance_date",{ascending:false})
+      .limit(30),
+
+    db.from("attendance")
+      .select("id,attendance_date,check_in,check_out,status,work_duration_minutes")
+      .eq("staff_id",user.id)
+      .eq("attendance_date",today)
+      .maybeSingle()
   ]);
 
   if(historyResult.error){
     $("attendanceHistory").textContent="Unable to load attendance: "+historyResult.error.message;
-    $("todayStatus").textContent="Attendance could not be loaded.";updateFlow();return;
+    $("todayStatus").textContent="Attendance could not be loaded.";
+    updateFlow();
+    return;
   }
+
   if(todayResult.error){
-    $("todayStatus").textContent="Unable to load today's attendance: "+todayResult.error.message;
-    $("attendanceHistory").textContent="Unable to load attendance history.";updateFlow();return;
+    $("todayStatus").textContent="Unable to load attendance: "+todayResult.error.message;
+    $("attendanceHistory").textContent="Unable to load attendance history.";
+    updateFlow();
+    return;
   }
 
   const rows=historyResult.data||[];
+
+  /* Monthly metrics use the current attendance month */
   const month=today.slice(0,7);
   const monthly=rows.filter(r=>String(r.attendance_date).startsWith(month));
+
   $("monthRecords").textContent=monthly.length;
   $("monthPresent").textContent=monthly.filter(r=>r.status==="present").length;
 
@@ -402,51 +476,105 @@ async function attendance(){
   if(todayAttendance){
     const r=todayAttendance;
     const state=r.check_out?"COMPLETED":r.check_in?"CHECKED IN":"NOT CHECKED IN";
-    const duration=r.work_duration_minutes!=null?formatDuration(r.work_duration_minutes):(r.check_in&&!r.check_out?"In Progress":"—");
-    $("todayStatus").textContent=`TODAY'S ATTENDANCE: ${state} · Check-in: ${fmt(r.check_in)} · Check-out: ${fmt(r.check_out)} · Work duration: ${duration}`;
-  }else $("todayStatus").textContent="NOT CHECKED IN YET · Please complete your Check-In.";
+    const duration=r.work_duration_minutes!=null
+      ?formatDuration(r.work_duration_minutes)
+      :(r.check_in&&!r.check_out?"In Progress":"—");
 
-  const box=$("attendanceHistory");box.replaceChildren();
-  if(!rows.length){box.textContent="No attendance records yet.";updateFlow();return;}
+    $("todayStatus").textContent=
+      `ATTENDANCE DATE: ${r.attendance_date} · ${state} · Check-in: ${fmt(r.check_in)} · Check-out: ${fmt(r.check_out)} · Work duration: ${duration}`;
+  }else{
+    $("todayStatus").textContent=
+      `ATTENDANCE DATE: ${today} · NOT CHECKED IN YET · Please complete your Check-In.`;
+  }
+
+  const box=$("attendanceHistory");
+  box.replaceChildren();
+
+  if(!rows.length){
+    box.textContent="No attendance records yet.";
+    updateFlow();
+    return;
+  }
 
   const table=document.createElement("table");
   table.innerHTML="<thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Work Duration</th><th>Status</th></tr></thead>";
+
   const body=document.createElement("tbody");
+
   rows.forEach(r=>{
     const tr=document.createElement("tr");
-    [r.attendance_date,fmt(r.check_in),fmt(r.check_out),
-      r.work_duration_minutes==null?(r.check_in&&!r.check_out?"In Progress":"—"):formatDuration(r.work_duration_minutes),
-      r.status||"—"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td);});
+    [
+      r.attendance_date,
+      fmt(r.check_in),
+      fmt(r.check_out),
+      r.work_duration_minutes==null
+        ?(r.check_in&&!r.check_out?"In Progress":"—")
+        :formatDuration(r.work_duration_minutes),
+      r.status||"—"
+    ].forEach(v=>{
+      const td=document.createElement("td");
+      td.textContent=v;
+      tr.append(td);
+    });
     body.append(tr);
   });
+
   table.append(body);
-  const wrap=document.createElement("div");wrap.className="table-wrap";wrap.append(table);box.append(wrap);
+  const wrap=document.createElement("div");
+  wrap.className="table-wrap";
+  wrap.append(table);
+  box.append(wrap);
+
   updateFlow();
 }
 
 /* Leave requests */
 async function leaves(){
   if(!user)return;
+
   const {data,error}=await db.from("leave_requests")
     .select("id,start_date,end_date,reason,status,created_at")
-    .eq("staff_id",user.id).order("created_at",{ascending:false}).limit(20);
+    .eq("staff_id",user.id)
+    .order("created_at",{ascending:false})
+    .limit(20);
+
   if(error){
     $("leaveHistory").textContent="Unable to load leave requests: "+error.message;
-    $("leaveCount").textContent="—";return;
+    $("leaveCount").textContent="—";
+    return;
   }
-  const rows=data||[];$("leaveCount").textContent=rows.length;
-  const box=$("leaveHistory");box.replaceChildren();
-  if(!rows.length){box.textContent="No leave requests submitted.";return;}
+
+  const rows=data||[];
+  $("leaveCount").textContent=rows.length;
+
+  const box=$("leaveHistory");
+  box.replaceChildren();
+
+  if(!rows.length){
+    box.textContent="No leave requests submitted.";
+    return;
+  }
+
   const table=document.createElement("table");
   table.innerHTML="<thead><tr><th>Dates</th><th>Reason</th><th>Status</th></tr></thead>";
+
   const body=document.createElement("tbody");
+
   rows.forEach(r=>{
     const tr=document.createElement("tr");
     [`${r.start_date} – ${r.end_date}`,r.reason||"—",r.status||"—"].forEach(v=>{
-      const td=document.createElement("td");td.textContent=v;tr.append(td);
-    });body.append(tr);
+      const td=document.createElement("td");
+      td.textContent=v;
+      tr.append(td);
+    });
+    body.append(tr);
   });
-  table.append(body);const wrap=document.createElement("div");wrap.className="table-wrap";wrap.append(table);box.append(wrap);
+
+  table.append(body);
+  const wrap=document.createElement("div");
+  wrap.className="table-wrap";
+  wrap.append(table);
+  box.append(wrap);
 }
 
 /* Office configuration */
@@ -454,14 +582,23 @@ async function loadOffice(){
   office=null;
   $("gpsStatus").textContent="Loading active office location...";
   $("gpsDot").className="dot";
+
   const {data,error}=await db.from("office_locations")
     .select("id,location_name,latitude,longitude,radius_meters,is_active")
-    .eq("is_active",true).limit(1).maybeSingle();
+    .eq("is_active",true)
+    .limit(1)
+    .maybeSingle();
+
   if(error)throw new Error(error.message);
   if(!data)throw new Error("No active office location found. Please contact Admin.");
-  const lat=Number(data.latitude),lng=Number(data.longitude),radius=Number(data.radius_meters);
+
+  const lat=Number(data.latitude);
+  const lng=Number(data.longitude);
+  const radius=Number(data.radius_meters);
+
   if(!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(radius)||radius<=0)
     throw new Error("Office location configuration is invalid.");
+
   office=data;
   $("gpsStatus").textContent=`${data.location_name||"Office"} loaded · ${radius} metre radius`;
   $("gpsDot").className="dot";
@@ -469,123 +606,233 @@ async function loadOffice(){
 
 /* Authentication */
 $("loginForm").onsubmit=async e=>{
-  e.preventDefault();clear("authMessage");$("loginBtn").disabled=true;
+  e.preventDefault();
+  clear("authMessage");
+  $("loginBtn").disabled=true;
+
   try{
     const {data,error}=await db.auth.signInWithPassword({
       email:$("loginEmail").value.trim().toLowerCase(),
       password:$("loginPassword").value
     });
-    if(error)throw error;await enter(data.user);
-  }catch(err){msg("authMessage",err.message);}
-  finally{$("loginBtn").disabled=false;}
+
+    if(error)throw error;
+    await enter(data.user);
+  }catch(err){
+    msg("authMessage",err.message);
+  }finally{
+    $("loginBtn").disabled=false;
+  }
 };
 
 $("registerForm").onsubmit=async e=>{
-  e.preventDefault();clear("authMessage");
+  e.preventDefault();
+  clear("authMessage");
+
   const name=$("fullName").value.trim();
   const phone=$("phone").value.replace(/\D/g,"");
   const email=$("email").value.trim().toLowerCase();
   const password=$("password").value;
+
   if(name.length<2)return msg("authMessage","Please enter your full name.");
   if(!/^[6-9]\d{9}$/.test(phone))return msg("authMessage","Enter a valid 10-digit Indian mobile number.");
   if(password.length<8)return msg("authMessage","Password must contain at least 8 characters.");
+
   $("registerBtn").disabled=true;
+
   try{
-    const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name,phone}}});
+    const {data,error}=await db.auth.signUp({
+      email,
+      password,
+      options:{data:{full_name:name,phone}}
+    });
+
     if(error)throw error;
-    if(data.session&&data.user)await enter(data.user);
-    else{tab(false);msg("authMessage","Registration submitted. Check your email for the Supabase confirmation link, then sign in.","success");}
+
+    if(data.session&&data.user){
+      await enter(data.user);
+    }else{
+      tab(false);
+      msg("authMessage","Registration submitted. Check your email for the Supabase confirmation link, then sign in.","success");
+    }
+
     $("registerForm").reset();
-  }catch(err){msg("authMessage",err.message);}
-  finally{$("registerBtn").disabled=false;}
+  }catch(err){
+    msg("authMessage",err.message);
+  }finally{
+    $("registerBtn").disabled=false;
+  }
 };
 
 /* Logout and refresh */
 $("logoutBtn").onclick=async()=>{
   stopCamera();
+
   const {error}=await db.auth.signOut();
   if(error)return msg("authMessage",error.message);
-  user=null;profile=null;office=null;todayAttendance=null;attendanceLoaded=false;
-  closePanel();$("appView").classList.add("hidden");$("authView").classList.remove("hidden");tab(false);
+
+  user=null;
+  profile=null;
+  office=null;
+  todayAttendance=null;
+  attendanceLoaded=false;
+
+  closePanel();
+  $("appView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+  tab(false);
 };
+
 $("refreshBtn").onclick=async()=>{
   if(!user)return;
+
   $("refreshBtn").disabled=true;
-  try{await loadData();msg("attendanceActionMessage","Attendance data refreshed.","success");}
-  catch(err){msg("attendanceActionMessage",err.message);}
-  finally{$("refreshBtn").disabled=false;}
+
+  try{
+    await loadData();
+    msg("attendanceActionMessage","Attendance data refreshed.","success");
+  }catch(err){
+    msg("attendanceActionMessage",err.message);
+  }finally{
+    $("refreshBtn").disabled=false;
+  }
 };
 
 /* Leave modal */
 $("newLeave").onclick=()=>{
   $("leaveModal").classList.remove("hidden");
-  $("leaveStart").min=dateNow();$("leaveEnd").min=dateNow();
+  $("leaveStart").min=dateNow();
+  $("leaveEnd").min=dateNow();
 };
+
 $("closeLeave").onclick=()=>$("leaveModal").classList.add("hidden");
+
 $("leaveForm").onsubmit=async e=>{
-  e.preventDefault();clear("leaveMessage");
-  const start=$("leaveStart").value,end=$("leaveEnd").value;
+  e.preventDefault();
+  clear("leaveMessage");
+
+  const start=$("leaveStart").value;
+  const end=$("leaveEnd").value;
+
   if(end<start)return msg("leaveMessage","End date cannot be before start date.");
+
   $("leaveSubmit").disabled=true;
+
   try{
     const {error}=await db.from("leave_requests").insert({
-      staff_id:user.id,start_date:start,end_date:end,reason:$("leaveReason").value.trim()||null
+      staff_id:user.id,
+      start_date:start,
+      end_date:end,
+      reason:$("leaveReason").value.trim()||null
     });
+
     if(error)throw error;
+
     msg("leaveMessage","Leave request submitted successfully.","success");
-    $("leaveForm").reset();await leaves();
-  }catch(err){msg("leaveMessage","Unable to submit leave request: "+err.message);}
-  finally{$("leaveSubmit").disabled=false;}
+    $("leaveForm").reset();
+    await leaves();
+  }catch(err){
+    msg("leaveMessage","Unable to submit leave request: "+err.message);
+  }finally{
+    $("leaveSubmit").disabled=false;
+  }
 };
 
 /* Distance and current GPS */
 function distanceMeters(lat1,lon1,lat2,lon2){
-  const rad=x=>x*Math.PI/180,R=6371000;
-  const dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
-  const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+  const rad=x=>x*Math.PI/180;
+  const R=6371000;
+  const dLat=rad(lat2-lat1);
+  const dLon=rad(lon2-lon1);
+  const a=
+    Math.sin(dLat/2)**2+
+    Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
   return 2*R*Math.asin(Math.sqrt(a));
 }
+
 function currentPosition(){
   return new Promise((resolve,reject)=>{
     if(!navigator.geolocation)return reject(new Error("Geolocation is not supported."));
+
     navigator.geolocation.getCurrentPosition(resolve,error=>{
-      const reason=error.code===1?"Location permission was denied.":error.code===2?"Current location could not be determined.":error.code===3?"Location request timed out.":error.message;
+      const reason=
+        error.code===1?"Location permission was denied.":
+        error.code===2?"Current location could not be determined.":
+        error.code===3?"Location request timed out.":
+        error.message;
+
       reject(new Error(reason));
-    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+    },{
+      enableHighAccuracy:true,
+      timeout:20000,
+      maximumAge:0
+    });
   });
 }
 
 /* Reset the step-by-step verification flow */
 function resetVerification(){
   stopCamera();
-  locationVerified=false;verifiedPosition=null;
+
+  locationVerified=false;
+  verifiedPosition=null;
+
   $("gpsDot").className="dot";
-  $("gpsStatus").textContent=office?"Office loaded. Location verification required.":"Office location not loaded";
+  $("gpsStatus").textContent=office
+    ?"Office loaded. Location verification required."
+    :"Office location not loaded";
+
   $("cameraHint").textContent="Verify your office location to begin";
-  clear("scanMessage");clear("attendanceActionMessage");
+
+  clear("scanMessage");
+  clear("attendanceActionMessage");
+
   updateFlow();
 }
+
 function updateFlow(){
   const checkedIn=!!todayAttendance?.check_in;
   const checkedOut=!!todayAttendance?.check_out;
+
   const action=checkedOut?"complete":checkedIn?"check-out":"check-in";
   const actionLabel=action==="check-out"?"Check-Out":"Check-In";
 
-  $("actionHeading").textContent=checkedOut?"Attendance Completed":`${actionLabel} Verification`;
-  $("actionSubheading").textContent=checkedOut?"Your attendance for today is complete.":`Complete location and face checks before ${actionLabel}.`;
+  $("actionHeading").textContent=
+    checkedOut?"Attendance Completed":`${actionLabel} Verification`;
 
-  $("verifyGps").classList.toggle("hidden",!attendanceLoaded||checkedOut||locationVerified||attendanceBusy);
+  $("actionSubheading").textContent=
+    checkedOut
+      ?"Your attendance for this attendance day is complete."
+      :`Complete location and face checks before ${actionLabel}.`;
+
+  $("verifyGps").classList.toggle(
+    "hidden",
+    !attendanceLoaded||checkedOut||locationVerified||attendanceBusy
+  );
+
   $("verifyGps").textContent=`Verify Location for ${actionLabel}`;
 
-  $("startCamera").classList.toggle("hidden",!locationVerified||scannerStarting||!!stream||checkedOut||attendanceBusy);
+  $("startCamera").classList.toggle(
+    "hidden",
+    !locationVerified||scannerStarting||!!stream||checkedOut||attendanceBusy
+  );
+
   $("startCamera").textContent="Start Live Scanner";
 
   const scannerReady=!!stream&&faceFound&&blinkOK;
-  $("checkInBtn").classList.toggle("hidden",checkedIn||!scannerReady||attendanceBusy||!attendanceLoaded);
-  $("checkOutBtn").classList.toggle("hidden",!checkedIn||checkedOut||!scannerReady||attendanceBusy||!attendanceLoaded);
+
+  $("checkInBtn").classList.toggle(
+    "hidden",
+    checkedIn||!scannerReady||attendanceBusy||!attendanceLoaded
+  );
+
+  $("checkOutBtn").classList.toggle(
+    "hidden",
+    !checkedIn||checkedOut||!scannerReady||attendanceBusy||!attendanceLoaded
+  );
 
   if(checkedOut){
-    $("cameraPlaceholder").textContent="Today's attendance is completed";
+    $("cameraPlaceholder").textContent="Attendance for this day is completed";
     $("cameraHint").textContent="Check-In and Check-Out completed";
   }else if(!locationVerified){
     $("cameraPlaceholder").textContent="Camera will start after location verification";
@@ -602,22 +849,40 @@ function updateFlow(){
 $("verifyGps").onclick=async()=>{
   clear("scanMessage");
   $("verifyGps").disabled=true;
+
   try{
     if(!office)await loadOffice();
+
     const pos=await currentPosition();
-    const lat=pos.coords.latitude,lng=pos.coords.longitude;
-    const distance=distanceMeters(lat,lng,Number(office.latitude),Number(office.longitude));
+    const lat=pos.coords.latitude;
+    const lng=pos.coords.longitude;
+
+    const distance=distanceMeters(
+      lat,lng,
+      Number(office.latitude),
+      Number(office.longitude)
+    );
+
     const radius=Number(office.radius_meters||50);
+
     if(distance>radius){
-      locationVerified=false;verifiedPosition=null;
+      locationVerified=false;
+      verifiedPosition=null;
       $("gpsDot").className="dot bad";
       $("gpsStatus").textContent=`Outside office radius · ${Math.round(distance)} metres away`;
       throw new Error(`You must be within ${radius} metres of the office.`);
     }
+
     locationVerified=true;
-    verifiedPosition={lat,lng,accuracy:pos.coords.accuracy,time:Date.now()};
+    verifiedPosition={
+      lat,lng,
+      accuracy:pos.coords.accuracy,
+      time:Date.now()
+    };
+
     $("gpsDot").className="dot good";
     $("gpsStatus").textContent=`Office location verified · ${Math.round(distance)} metres away`;
+
     msg("scanMessage","Office location verified successfully. Start the live scanner.","success");
   }catch(err){
     $("gpsDot").className="dot bad";
@@ -632,70 +897,120 @@ $("verifyGps").onclick=async()=>{
 async function startCamera(){
   if(!locationVerified)return msg("scanMessage","Please verify your office location first.");
   if(scannerStarting||stream)return;
-  scannerStarting=true;updateFlow();clear("scanMessage");
+
+  scannerStarting=true;
+  updateFlow();
+  clear("scanMessage");
+
   try{
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access requires HTTPS and a supported browser.");
+    if(!navigator.mediaDevices?.getUserMedia)
+      throw new Error("Camera access requires HTTPS and a supported browser.");
+
     const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
-    const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+
+    const fileset=await vision.FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+
     landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
       baseOptions:{
         modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
         delegate:"GPU"
       },
-      runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true
+      runningMode:"VIDEO",
+      numFaces:1,
+      outputFaceBlendshapes:true
     });
+
     stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false
+      video:{
+        facingMode:"user",
+        width:{ideal:640},
+        height:{ideal:480}
+      },
+      audio:false
     });
+
     $("camera").srcObject=stream;
     $("camera").classList.remove("hidden");
     $("cameraPlaceholder").classList.add("hidden");
+
     await $("camera").play();
-    blinkClosed=false;blinkOK=false;faceFound=false;lastTime=-1;
+
+    blinkClosed=false;
+    blinkOK=false;
+    faceFound=false;
+    lastTime=-1;
+
     $("faceDot").className="dot";
     $("faceStatus").textContent="Waiting for face...";
     $("blinkDot").className="dot";
     $("blinkStatus").textContent="Blink movement: Waiting";
     $("cameraHint").textContent="Look at the camera and blink once";
+
     msg("scanMessage","Scanner started. Complete the face and blink checks.","success");
     scan();
   }catch(err){
     msg("scanMessage","Unable to start face scanner: "+err.message);
     stopCamera();
-  }finally{scannerStarting=false;updateFlow();}
+  }finally{
+    scannerStarting=false;
+    updateFlow();
+  }
 }
+
 $("startCamera").onclick=startCamera;
 
 /* Face presence and blink movement detection */
 function scan(){
   const video=$("camera");
-  if(!landmarker||video.readyState<2){raf=requestAnimationFrame(scan);return;}
+
+  if(!landmarker||video.readyState<2){
+    raf=requestAnimationFrame(scan);
+    return;
+  }
+
   if(video.currentTime!==lastTime){
     lastTime=video.currentTime;
+
     const result=landmarker.detectForVideo(video,performance.now());
     const found=!!result.faceLandmarks?.length;
+
     faceFound=found;
+
     $("faceDot").className="dot "+(found?"good":"bad");
-    $("faceStatus").textContent=found?"Face detected. Keep your face in frame.":"No face detected. Move into the frame.";
+    $("faceStatus").textContent=
+      found
+        ?"Face detected. Keep your face in frame."
+        :"No face detected. Move into the frame.";
+
     const categories=result.faceBlendshapes?.[0]?.categories||[];
+
     const left=categories.find(x=>x.categoryName==="eyeBlinkLeft")?.score||0;
     const right=categories.find(x=>x.categoryName==="eyeBlinkRight")?.score||0;
     const blink=(left+right)/2;
+
     if(found&&!blinkOK){
       if(blink>.55)blinkClosed=true;
+
       if(blinkClosed&&blink<.25){
         blinkOK=true;
         $("blinkDot").className="dot good";
         $("blinkStatus").textContent="Blink movement detected";
         $("cameraHint").textContent="Verification checks complete";
-      }else $("blinkStatus").textContent=blinkClosed?"Open your eyes":"Please blink once";
+      }else{
+        $("blinkStatus").textContent=blinkClosed?"Open your eyes":"Please blink once";
+      }
     }
+
     if(!found){
-      blinkClosed=false;blinkOK=false;
+      blinkClosed=false;
+      blinkOK=false;
       $("blinkDot").className="dot";
       $("blinkStatus").textContent="Waiting for face...";
     }
   }
+
   updateFlow();
   raf=requestAnimationFrame(scan);
 }
@@ -703,95 +1018,190 @@ function scan(){
 /* Capture photo */
 function captureAttendancePhoto(){
   const video=$("camera");
-  if(!stream||video.readyState<2||!video.videoWidth)throw new Error("Start the live scanner before taking attendance.");
+
+  if(!stream||video.readyState<2||!video.videoWidth)
+    throw new Error("Start the live scanner before taking attendance.");
+
   const canvas=document.createElement("canvas");
-  canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+
   const ctx=canvas.getContext("2d");
-  ctx.translate(canvas.width,0);ctx.scale(-1,1);ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  ctx.translate(canvas.width,0);
+  ctx.scale(-1,1);
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
   return new Promise((resolve,reject)=>{
-    canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Unable to capture attendance photo.")),"image/jpeg",0.82);
+    canvas.toBlob(
+      blob=>blob
+        ?resolve(blob)
+        :reject(new Error("Unable to capture attendance photo.")),
+      "image/jpeg",
+      0.82
+    );
   });
 }
 
 /* Check-In and Check-Out */
 async function submitAttendance(kind){
   if(attendanceBusy)return;
+
   clear("attendanceActionMessage");
-  if(!attendanceLoaded)return msg("attendanceActionMessage","Please wait while attendance is loading.");
-  if(!locationVerified)return msg("attendanceActionMessage","Please verify your office location first.");
-  if(!stream||!faceFound||!blinkOK)return msg("attendanceActionMessage","Complete the live face and blink checks first.");
-  if(!office)return msg("attendanceActionMessage","Office location is not available.");
 
-  if(kind==="check-in"&&todayAttendance?.check_in)return msg("attendanceActionMessage","You have already checked in today.");
-  if(kind==="check-out"&&!todayAttendance?.check_in)return msg("attendanceActionMessage","Please Check In first.");
-  if(kind==="check-out"&&todayAttendance?.check_out)return msg("attendanceActionMessage","You have already checked out today.");
+  if(!attendanceLoaded)
+    return msg("attendanceActionMessage","Please wait while attendance is loading.");
 
-  attendanceBusy=true;updateFlow();
+  if(!locationVerified)
+    return msg("attendanceActionMessage","Please verify your office location first.");
+
+  if(!stream||!faceFound||!blinkOK)
+    return msg("attendanceActionMessage","Complete the live face and blink checks first.");
+
+  if(!office)
+    return msg("attendanceActionMessage","Office location is not available.");
+
+  if(kind==="check-in"&&todayAttendance?.check_in)
+    return msg("attendanceActionMessage","You have already checked in for this attendance day.");
+
+  if(kind==="check-out"&&!todayAttendance?.check_in)
+    return msg("attendanceActionMessage","Please Check In first.");
+
+  if(kind==="check-out"&&todayAttendance?.check_out)
+    return msg("attendanceActionMessage","You have already checked out for this attendance day.");
+
+  attendanceBusy=true;
+  updateFlow();
+
   try{
     /* Recheck GPS at the moment attendance is submitted */
     const pos=await currentPosition();
-    const latitude=pos.coords.latitude,longitude=pos.coords.longitude;
-    const distance=distanceMeters(latitude,longitude,Number(office.latitude),Number(office.longitude));
-    if(distance>Number(office.radius_meters||50))
+
+    const latitude=pos.coords.latitude;
+    const longitude=pos.coords.longitude;
+
+    const distance=distanceMeters(
+      latitude,
+      longitude,
+      Number(office.latitude),
+      Number(office.longitude)
+    );
+
+    if(distance>Number(office.radius_meters||50)){
       throw new Error(`You are outside the office radius (${Math.round(distance)} metres away).`);
+    }
 
     const photo=await captureAttendancePhoto();
-    const day=dateNow();
-    const uniqueId=window.crypto?.randomUUID?window.crypto.randomUUID():`${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    const filePath=`${user.id}/${day}/${kind}-${uniqueId}.jpg`;
 
-    const {error:uploadError}=await db.storage.from("attendance-photos").upload(filePath,photo,{
-      contentType:"image/jpeg",cacheControl:"3600",upsert:false
-    });
-    if(uploadError)throw new Error("Photo upload failed: "+uploadError.message);
+    /*
+      IMPORTANT:
+      Photo storage path uses actual calendar date,
+      NOT the 6 AM attendance date.
+      This matches the Supabase SQL RPC validation.
+    */
+    const calendarDate=dateNow();
 
-    const rpcName=kind==="check-in"?"staff_check_in":"staff_check_out";
+    const uniqueId=window.crypto?.randomUUID
+      ?window.crypto.randomUUID()
+      :`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const filePath=`${user.id}/${calendarDate}/${kind}-${uniqueId}.jpg`;
+
+    const {error:uploadError}=await db.storage
+      .from("attendance-photos")
+      .upload(filePath,photo,{
+        contentType:"image/jpeg",
+        cacheControl:"3600",
+        upsert:false
+      });
+
+    if(uploadError)
+      throw new Error("Photo upload failed: "+uploadError.message);
+
+    const rpcName=kind==="check-in"
+      ?"staff_check_in"
+      :"staff_check_out";
+
     const {error:rpcError}=await db.rpc(rpcName,{
-      p_latitude:latitude,p_longitude:longitude,p_photo_path:filePath,
-      p_face_detected:true,p_liveness_passed:true
+      p_latitude:latitude,
+      p_longitude:longitude,
+      p_photo_path:filePath,
+      p_face_detected:true,
+      p_liveness_passed:true
     });
-    if(rpcError)throw new Error(rpcError.message);
 
-    msg("attendanceActionMessage",kind==="check-in"?"Check-in saved successfully.":"Check-out saved successfully.","success");
+    if(rpcError)
+      throw new Error(rpcError.message);
+
+    msg(
+      "attendanceActionMessage",
+      kind==="check-in"
+        ?"Check-in saved successfully."
+        :"Check-out saved successfully.",
+      "success"
+    );
+
     stopCamera();
-    locationVerified=false;verifiedPosition=null;
+
+    locationVerified=false;
+    verifiedPosition=null;
+
     $("gpsDot").className="dot";
     $("gpsStatus").textContent="Location verification required for next attendance action.";
+
     await attendance();
   }catch(err){
     msg("attendanceActionMessage",err.message||"Unable to save attendance.");
   }finally{
-    attendanceBusy=false;updateFlow();
+    attendanceBusy=false;
+    updateFlow();
   }
 }
+
 $("checkInBtn").onclick=()=>submitAttendance("check-in");
 $("checkOutBtn").onclick=()=>submitAttendance("check-out");
 
 /* Camera is stopped automatically after a successful action or logout */
 function stopCamera(){
-  if(raf)cancelAnimationFrame(raf);raf=0;
+  if(raf)cancelAnimationFrame(raf);
+  raf=0;
+
   if(stream)stream.getTracks().forEach(track=>track.stop());
   stream=null;
-  if(landmarker){landmarker.close();landmarker=null;}
-  faceFound=false;blinkOK=false;blinkClosed=false;
+
+  if(landmarker){
+    landmarker.close();
+    landmarker=null;
+  }
+
+  faceFound=false;
+  blinkOK=false;
+  blinkClosed=false;
+
   if($("camera")){
     $("camera").srcObject=null;
     $("camera").classList.add("hidden");
     $("cameraPlaceholder").classList.remove("hidden");
   }
+
   $("faceDot").className="dot";
   $("faceStatus").textContent="Face scanner is not running";
   $("blinkDot").className="dot";
   $("blinkStatus").textContent="Blink movement: Not checked";
+
   updateFlow();
 }
 
 /* Restore authenticated session */
 try{
   const {data,error}=await db.auth.getSession();
+
   if(error)throw error;
-  if(data.session?.user)await enter(data.session.user);
-}catch(err){msg("authMessage",err.message);}
+
+  if(data.session?.user)
+    await enter(data.session.user);
+}catch(err){
+  msg("authMessage",err.message);
+}
 </script>
 </body>
 </html>
