@@ -1,0 +1,1267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Streets Of Punjab | Staff Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#09111e;--panel:#121e30;--panel2:#0d1828;--line:#263a54;--muted:#9aabc1;--text:#f5f7fb;--blue:#3478f6;--green:#16a36a;--red:#d84b55;--gold:#e7b94e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,Arial,sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#1b3150 0,transparent 38%),radial-gradient(ellipse at 100% 35%,#17263b 0,transparent 34%),var(--bg);color:var(--text)}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:12px 16px;color:white;font-weight:700;transition:.18s}
+button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.primary{background:linear-gradient(135deg,#3478f6,#245bc0)}
+.secondary{background:#2b405d}
+.danger{background:#853440}
+.wide{width:100%;margin-top:18px;min-height:49px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(450px,100%);background:linear-gradient(160deg,#17263a,#101a2a);border:1px solid #30445e;border-radius:25px;padding:30px;box-shadow:0 28px 90px #0008}
+.logo{width:112px;height:112px;object-fit:contain;display:block;margin:0 auto 12px;filter:drop-shadow(0 8px 20px #d89b2330)}
+.brand-title{text-align:center;font-size:26px;letter-spacing:.2px}
+.sub{text-align:center;color:var(--muted);font-size:12px;line-height:1.7;margin:9px 0 23px;letter-spacing:.8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#0a1422;padding:4px;border-radius:13px;margin-bottom:18px}
+.tabs button{background:transparent;color:var(--muted)}
+.tabs button.active{background:#263d5d;color:white}
+label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px;color:#d7e1ef}
+input,textarea{width:100%;background:#0a1422;border:1px solid #354760;border-radius:11px;color:white;padding:13px;min-height:47px;outline:none}
+input:focus,textarea:focus{border-color:#5b95ff;box-shadow:0 0 0 3px #3478f626}
+.msg{display:none;margin-top:14px;padding:12px 13px;border-radius:11px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.msg.show{display:block}
+.msg.error{background:#48232c;color:#ffd5d8;border:1px solid #713540}
+.msg.success{background:#153d31;color:#c5f7df;border:1px solid #24664f}
+.muted{color:var(--muted);font-size:12px;line-height:1.65}
+.shell{width:min(1240px,100%);margin:auto;padding:20px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 17px;background:#111d2eeb;border:1px solid var(--line);border-radius:18px;margin-bottom:18px;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:52px;height:52px;object-fit:contain}
+.brand h2{font-size:17px}
+.brand p{font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:1.1px}
+.actions{display:flex;gap:8px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:14px;background:linear-gradient(110deg,#1d3b60,#17283e);border:1px solid #345575;border-radius:20px;padding:23px;margin-bottom:16px;box-shadow:0 12px 35px #0002}
+.welcome h1{font-size:25px;margin:7px 0}
+.eyebrow{font-size:10px;color:#a9caff;letter-spacing:1.5px;font-weight:800}
+.pill{background:#145c42;color:#bdf5d8;border-radius:30px;padding:9px 13px;font-size:10px;font-weight:800;white-space:nowrap;letter-spacing:.5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:15px}
+.metric{background:linear-gradient(145deg,#142238,#0e1929);border:1px solid #293b52;border-radius:15px;padding:16px}
+.metric small{color:var(--muted);font-size:11px}
+.metric strong{display:block;font-size:25px;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card{background:linear-gradient(155deg,#142136,#101a2a);border:1px solid var(--line);border-radius:18px;padding:19px;min-width:0;box-shadow:0 10px 28px #0002}
+.card h3{font-size:16px;margin-bottom:5px}
+.card-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.camera{position:relative;aspect-ratio:4/3;background:#050a12;border:1px solid #3a4c63;border-radius:16px;overflow:hidden;display:grid;place-items:center;margin-top:14px}
+.camera video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.frame{position:absolute;width:46%;height:72%;border:2px solid #6b8eae;border-radius:48% 48% 44% 44%;box-shadow:0 0 0 999px #0003;pointer-events:none}
+.hint{position:absolute;bottom:9px;left:9px;right:9px;text-align:center;background:#07101ddd;border:1px solid #34445a;border-radius:9px;padding:9px;font-size:11px}
+.status{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:12px}
+.dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#8292a7}
+.dot.good{background:#28cf88;box-shadow:0 0 10px #28cf8880}
+.dot.bad{background:#f06470}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.attendance-actions button{min-width:130px;flex:1}
+.info{padding:13px;border-radius:12px;background:#0c1929;border:1px solid #2b3e57;color:#c1d0e2;font-size:12px;line-height:1.7;margin-top:13px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto;margin-top:10px}
+table{width:100%;border-collapse:collapse;min-width:430px;font-size:12px}
+th,td{text-align:left;padding:12px 9px;border-bottom:1px solid #2c3b50;white-space:nowrap}
+th{color:#9eafc4;font-size:10px;text-transform:uppercase;letter-spacing:.6px}
+.empty{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:grid;place-items:center;padding:16px}
+.modal-card{width:min(500px,100%);background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:21px;max-height:90vh;overflow:auto}
+.footer{text-align:center;color:#71839b;font-size:11px;padding:25px 12px}
+@media(max-width:760px){
+.grid{grid-template-columns:1fr}
+.shell{padding:11px}
+.header{padding:11px}
+.welcome{align-items:flex-start;flex-direction:column}
+.card{padding:16px}
+}
+@media(max-width:460px){
+.auth-card{padding:23px 17px}
+.header .brand h2{font-size:14px}
+.header .brand p{font-size:9px}
+.actions{flex-direction:column}
+.actions button{padding:9px}
+.metric{padding:11px}
+.metric strong{font-size:21px}
+.welcome h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<section id="authView" class="auth">
+  <div class="auth-card">
+    <img src="assets/logo.png" class="logo" alt="Streets Of Punjab Logo">
+    <h1 class="brand-title">Streets Of Punjab</h1>
+    <p class="sub">ALL STAFF PORTAL<br>SECURE EMPLOYEE ATTENDANCE MANAGEMENT</p>
+
+    <div class="tabs">
+      <button id="loginTab" class="active" type="button">Staff Login</button>
+      <button id="registerTab" type="button">New Registration</button>
+    </div>
+
+    <form id="loginForm">
+      <label for="loginEmail">Email Address</label>
+      <input id="loginEmail" type="email" autocomplete="email" placeholder="Enter your email" required>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+      <button class="primary wide" id="loginBtn">Sign In</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" maxlength="100" placeholder="Enter full name" required>
+      <label for="phone">Mobile Number</label>
+      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required>
+      <label for="email">Email Address</label>
+      <input id="email" type="email" placeholder="Enter email address" required>
+      <label for="password">Create Password</label>
+      <input id="password" type="password" minlength="8" placeholder="At least 8 characters" required>
+      <button class="primary wide" id="registerBtn">Create Staff Account</button>
+    </form>
+
+    <div id="authMessage" class="msg"></div>
+    <p class="muted" style="text-align:center;margin-top:18px">Staff accounts require Admin approval before attendance access.</p>
+  </div>
+</section>
+
+<main id="appView" class="shell hidden">
+  <header class="header">
+    <div class="brand">
+      <img src="assets/logo.png" alt="Streets Of Punjab Logo">
+      <div>
+        <h2>Streets Of Punjab</h2>
+        <p>STAFF ATTENDANCE PORTAL</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="secondary" id="refreshBtn">Refresh</button>
+      <button class="danger" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <section id="pendingView" class="card hidden" style="max-width:650px;margin:10vh auto;text-align:center;padding:34px">
+    <h2>Approval Pending</h2>
+    <p id="pendingText" class="muted" style="margin-top:10px">Your registration is awaiting Admin approval.</p>
+    <div class="info">You will be able to access attendance features after your account is approved.</div>
+  </section>
+
+  <section id="rejectedView" class="card hidden" style="max-width:650px;margin:10vh auto;text-align:center;padding:34px">
+    <h2>Registration Not Approved</h2>
+    <p class="muted" style="margin-top:10px">Your staff registration has not been approved. Please contact the Admin team.</p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="welcome">
+      <div>
+        <div class="eyebrow">EMPLOYEE WORKSPACE</div>
+        <h1>Welcome, <span id="staffName">Staff</span></h1>
+        <p class="muted">Your attendance and staff services in one place.</p>
+      </div>
+      <span class="pill">ACCOUNT APPROVED</span>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><small>Attendance Records · This Month</small><strong id="monthRecords">—</strong></div>
+      <div class="metric"><small>Present Days · This Month</small><strong id="monthPresent">—</strong></div>
+      <div class="metric"><small>Leave Requests</small><strong id="leaveCount">—</strong></div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h3>Live Face & Location Check</h3>
+        <p class="muted">Camera face detection and office GPS validation</p>
+
+        <div class="camera">
+          <video id="camera" autoplay playsinline muted class="hidden"></video>
+          <span id="cameraPlaceholder" class="muted">Camera is off</span>
+          <div class="frame"></div>
+          <div id="cameraHint" class="hint">Start the scanner and position your face inside the frame</div>
+        </div>
+
+        <div class="status"><span class="dot" id="faceDot"></span><span id="faceStatus">Face scanner is not running</span></div>
+        <div class="status"><span class="dot" id="blinkDot"></span><span id="blinkStatus">Blink movement: Not checked</span></div>
+        <div class="status"><span class="dot" id="gpsDot"></span><span id="gpsStatus">Office location: Not loaded</span></div>
+
+        <div class="row">
+          <button class="primary" id="startCamera">Start Live Scanner</button>
+          <button class="secondary" id="stopCamera" disabled>Stop Camera</button>
+          <button class="secondary" id="verifyGps">Verify Location</button>
+        </div>
+
+        <div class="info">The scanner checks face presence and a blink movement only. It does not identify the staff member or provide spoof-resistant liveness verification. Attendance also checks the current GPS location and saves a camera photo.</div>
+        <div id="scanMessage" class="msg"></div>
+      </section>
+
+      <section class="card">
+        <h3>Attendance Overview</h3>
+        <p class="muted">Attendance records saved to your staff account</p>
+
+        <div id="todayStatus" class="info">Loading today's attendance...</div>
+
+        <div class="row attendance-actions">
+          <button class="primary" id="checkInBtn" disabled>Check In</button>
+          <button class="primary" id="checkOutBtn" disabled>Check Out</button>
+        </div>
+
+        <div id="attendanceActionMessage" class="msg"></div>
+
+        <div class="info">Attendance photos are stored privately for Admin review. The current browser scanner checks face presence and a blink movement only; it does not prove identity or reliable liveness. GPS is also subject to device accuracy and spoofing.</div>
+
+        <h3 style="margin-top:20px">My Attendance History</h3>
+        <p class="muted">Your latest saved attendance records</p>
+        <div id="attendanceHistory" class="empty">Loading attendance history...</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h3>Leave Management</h3>
+            <p class="muted">Submit and track leave requests</p>
+          </div>
+          <button class="primary" id="newLeave">New Request</button>
+        </div>
+        <div id="leaveHistory" class="empty">Loading leave requests...</div>
+      </section>
+
+      <section class="card">
+        <h3>Account Information</h3>
+        <div class="info">
+          Name: <strong id="accountName">—</strong><br>
+          Email: <strong id="accountEmail">—</strong><br>
+          Mobile: <strong id="accountPhone">—</strong><br>
+          Account Status: <strong>Approved</strong>
+        </div>
+        <div class="info">Office location access is controlled by the Admin configuration.</div>
+      </section>
+    </div>
+  </section>
+
+  <div class="footer">Streets Of Punjab · Secure Staff Attendance Management</div>
+</main>
+
+<div id="leaveModal" class="modal hidden">
+  <div class="modal-card">
+    <div class="card-head">
+      <h3>New Leave Request</h3>
+      <button class="secondary" id="closeLeave">Close</button>
+    </div>
+    <form id="leaveForm">
+      <label for="leaveStart">Start Date</label>
+      <input id="leaveStart" type="date" required>
+      <label for="leaveEnd">End Date</label>
+      <input id="leaveEnd" type="date" required>
+      <label for="leaveReason">Reason</label>
+      <textarea id="leaveReason" maxlength="500" placeholder="Enter reason for leave"></textarea>
+      <button class="primary wide" id="leaveSubmit">Submit Leave Request</button>
+      <div id="leaveMessage" class="msg"></div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+const SUPABASE_URL = "https://xtmhytrvzfzsgxdgxany.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ip4Tgf_-8gDAvUgrMVVdxQ_6NpS0dqN";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+
+let user=null;
+let profile=null;
+let office=null;
+let stream=null;
+let landmarker=null;
+let raf=0;
+let lastTime=-1;
+let blinkClosed=false;
+let blinkOK=false;
+let faceFound=false;
+let todayAttendance=null;
+let attendanceBusy=false;
+let attendanceLoaded=false;
+
+function msg(id,text,type="error"){
+  const el=$(id);
+  el.textContent=text;
+  el.className="msg show "+type;
+}
+
+function clear(id){
+  const el=$(id);
+  el.textContent="";
+  el.className="msg";
+}
+
+function dateNow(){
+  return new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Kolkata",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).format(new Date());
+}
+
+function hideViews(){
+  ["pendingView","rejectedView","dashboard"].forEach(id=>
+    $(id).classList.add("hidden")
+  );
+}
+
+function tab(reg){
+  $("loginForm").classList.toggle("hidden",reg);
+  $("registerForm").classList.toggle("hidden",!reg);
+  $("loginTab").classList.toggle("active",!reg);
+  $("registerTab").classList.toggle("active",reg);
+  clear("authMessage");
+}
+
+$("loginTab").onclick=()=>tab(false);
+$("registerTab").onclick=()=>tab(true);
+
+/* Staff entry and Admin account approval */
+async function enter(authUser){
+  const {data:p,error}=await db.from("profiles")
+    .select("id,full_name,phone,role,account_status")
+    .eq("id",authUser.id)
+    .single();
+
+  if(error)throw new Error("Unable to load staff profile: "+error.message);
+
+  if(p.role!=="staff"){
+    await db.auth.signOut();
+    throw new Error("This portal is for Staff accounts only. Use the Admin portal.");
+  }
+
+  user=authUser;
+  profile=p;
+
+  $("authView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  hideViews();
+
+  if(p.account_status==="pending"){
+    $("pendingText").textContent=
+      `Hello ${p.full_name||"Staff"}, your registration is waiting for Admin approval.`;
+    $("pendingView").classList.remove("hidden");
+    return;
+  }
+
+  if(p.account_status==="rejected"){
+    $("rejectedView").classList.remove("hidden");
+    return;
+  }
+
+  if(p.account_status!=="approved"){
+    throw new Error("Unknown account status. Contact Admin.");
+  }
+
+  $("dashboard").classList.remove("hidden");
+
+  $("staffName").textContent=p.full_name||"Staff";
+  $("accountName").textContent=p.full_name||"—";
+  $("accountEmail").textContent=authUser.email||"—";
+  $("accountPhone").textContent=p.phone||"—";
+
+  todayAttendance=null;
+  attendanceLoaded=false;
+  updateAttendanceButtons();
+
+  await loadData();
+}
+
+/* Load dashboard data */
+async function loadData(){
+  const results=await Promise.allSettled([
+    attendance(),
+    leaves(),
+    loadOffice()
+  ]);
+
+  const officeResult=results[2];
+
+  if(officeResult.status==="rejected"){
+    $("gpsStatus").textContent="Office location failed to load";
+    $("gpsDot").className="dot bad";
+    msg("scanMessage","Office location error: "+officeResult.reason.message);
+  }
+}
+
+function fmt(v){
+  return v
+    ?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})
+    :"—";
+}
+
+function formatDuration(minutes){
+  const n=Math.max(0,Number(minutes)||0);
+  return `${Math.floor(n/60)}h ${n%60}m`;
+}
+
+/* Today's attendance and attendance history */
+async function attendance(){
+  attendanceLoaded=false;
+  todayAttendance=null;
+  updateAttendanceButtons();
+
+  $("todayStatus").textContent="Loading today's attendance...";
+  $("attendanceHistory").textContent="Loading attendance history...";
+
+  const today=dateNow();
+
+  const [historyResult,todayResult]=await Promise.all([
+    db.from("attendance")
+      .select("id,attendance_date,check_in,check_out,status,work_duration_minutes")
+      .eq("staff_id",user.id)
+      .order("attendance_date",{ascending:false})
+      .limit(30),
+
+    db.from("attendance")
+      .select("id,attendance_date,check_in,check_out,status,work_duration_minutes")
+      .eq("staff_id",user.id)
+      .eq("attendance_date",today)
+      .maybeSingle()
+  ]);
+
+  if(historyResult.error){
+    $("attendanceHistory").textContent=
+      "Unable to load attendance: "+historyResult.error.message;
+    $("todayStatus").textContent="Attendance could not be loaded.";
+    updateAttendanceButtons();
+    return;
+  }
+
+  if(todayResult.error){
+    $("todayStatus").textContent=
+      "Unable to load today's attendance: "+todayResult.error.message;
+    $("attendanceHistory").textContent=
+      "Unable to load attendance history.";
+    updateAttendanceButtons();
+    return;
+  }
+
+  const rows=historyResult.data||[];
+  const month=today.slice(0,7);
+
+  const monthly=rows.filter(r=>
+    String(r.attendance_date).startsWith(month)
+  );
+
+  $("monthRecords").textContent=monthly.length;
+  $("monthPresent").textContent=
+    monthly.filter(r=>r.status==="present").length;
+
+  todayAttendance=todayResult.data||null;
+  attendanceLoaded=true;
+
+  if(todayAttendance){
+    const r=todayAttendance;
+    const state=r.check_out
+      ?"COMPLETED"
+      :r.check_in
+        ?"CHECKED IN"
+        :"NOT CHECKED IN";
+
+    const duration=r.work_duration_minutes!=null
+      ?formatDuration(r.work_duration_minutes)
+      :(r.check_in&&!r.check_out?"In Progress":"—");
+
+    $("todayStatus").textContent=
+      `TODAY'S ATTENDANCE: ${state} · `+
+      `Check-in: ${fmt(r.check_in)} · `+
+      `Check-out: ${fmt(r.check_out)} · `+
+      `Work duration: ${duration}`;
+  }else{
+    $("todayStatus").textContent=
+      "NOT CHECKED IN YET · Please complete your Check-In.";
+  }
+
+  updateAttendanceButtons();
+
+  const box=$("attendanceHistory");
+  box.replaceChildren();
+
+  if(!rows.length){
+    box.textContent="No attendance records yet.";
+    return;
+  }
+
+  const table=document.createElement("table");
+
+  table.innerHTML=
+    "<thead><tr>"+
+    "<th>Date</th>"+
+    "<th>Check-in</th>"+
+    "<th>Check-out</th>"+
+    "<th>Work Duration</th>"+
+    "<th>Status</th>"+
+    "</tr></thead>";
+
+  const body=document.createElement("tbody");
+
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+
+    [
+      r.attendance_date,
+      fmt(r.check_in),
+      fmt(r.check_out),
+      r.work_duration_minutes==null
+        ?(r.check_in&&!r.check_out?"In Progress":"—")
+        :formatDuration(r.work_duration_minutes),
+      r.status||"—"
+    ].forEach(v=>{
+      const td=document.createElement("td");
+      td.textContent=v;
+      tr.append(td);
+    });
+
+    body.append(tr);
+  });
+
+  table.append(body);
+
+  const wrap=document.createElement("div");
+  wrap.className="table-wrap";
+  wrap.append(table);
+  box.append(wrap);
+}
+
+/* Leave requests */
+async function leaves(){
+  const {data,error}=await db.from("leave_requests")
+    .select("id,start_date,end_date,reason,status,created_at")
+    .eq("staff_id",user.id)
+    .order("created_at",{ascending:false})
+    .limit(20);
+
+  if(error){
+    $("leaveHistory").textContent=
+      "Unable to load leave requests: "+error.message;
+    return;
+  }
+
+  const rows=data||[];
+  $("leaveCount").textContent=rows.length;
+
+  const box=$("leaveHistory");
+  box.replaceChildren();
+
+  if(!rows.length){
+    box.textContent="No leave requests submitted.";
+    return;
+  }
+
+  const table=document.createElement("table");
+  table.innerHTML=
+    "<thead><tr><th>Dates</th><th>Reason</th><th>Status</th></tr></thead>";
+
+  const body=document.createElement("tbody");
+
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+
+    [
+      `${r.start_date} – ${r.end_date}`,
+      r.reason||"—",
+      r.status
+    ].forEach(v=>{
+      const td=document.createElement("td");
+      td.textContent=v;
+      tr.append(td);
+    });
+
+    body.append(tr);
+  });
+
+  table.append(body);
+
+  const wrap=document.createElement("div");
+  wrap.className="table-wrap";
+  wrap.append(table);
+  box.append(wrap);
+}
+
+/* Active office location */
+async function loadOffice(){
+  office=null;
+  $("gpsStatus").textContent="Loading active office location...";
+  $("gpsDot").className="dot";
+
+  const {data,error}=await db.from("office_locations")
+    .select("id,location_name,latitude,longitude,radius_meters,is_active")
+    .eq("is_active",true)
+    .limit(1)
+    .maybeSingle();
+
+  if(error){
+    $("gpsStatus").textContent="Office location could not be loaded";
+    throw new Error(error.message);
+  }
+
+  if(!data){
+    $("gpsStatus").textContent="No active office location found";
+    throw new Error("No active office location is available. Please contact Admin.");
+  }
+
+  const lat=Number(data.latitude);
+  const lng=Number(data.longitude);
+  const radius=Number(data.radius_meters);
+
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(radius)||radius<=0){
+    throw new Error("The active office location has invalid coordinates or radius. Please contact Admin.");
+  }
+
+  office=data;
+  $("gpsStatus").textContent=
+    `${data.location_name||"Office"} loaded · ${radius} metre radius`;
+  $("gpsDot").className="dot good";
+  clear("scanMessage");
+}
+
+/* Login */
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault();
+  clear("authMessage");
+  $("loginBtn").disabled=true;
+
+  try{
+    const {data,error}=await db.auth.signInWithPassword({
+      email:$("loginEmail").value.trim().toLowerCase(),
+      password:$("loginPassword").value
+    });
+
+    if(error)throw error;
+    await enter(data.user);
+  }catch(err){
+    msg("authMessage",err.message);
+  }finally{
+    $("loginBtn").disabled=false;
+  }
+};
+
+/* Registration */
+$("registerForm").onsubmit=async e=>{
+  e.preventDefault();
+  clear("authMessage");
+
+  const name=$("fullName").value.trim();
+  const phone=$("phone").value.replace(/\D/g,"");
+  const email=$("email").value.trim().toLowerCase();
+  const password=$("password").value;
+
+  if(name.length<2)return msg("authMessage","Please enter your full name.");
+  if(!/^[6-9]\d{9}$/.test(phone))return msg("authMessage","Enter a valid 10-digit Indian mobile number.");
+  if(password.length<8)return msg("authMessage","Password must contain at least 8 characters.");
+
+  $("registerBtn").disabled=true;
+
+  try{
+    const {data,error}=await db.auth.signUp({
+      email,
+      password,
+      options:{data:{full_name:name,phone}}
+    });
+
+    if(error)throw error;
+
+    if(data.session&&data.user){
+      await enter(data.user);
+    }else{
+      tab(false);
+      msg("authMessage","Registration submitted. Check your email for the Supabase confirmation link, then sign in.","success");
+    }
+
+    $("registerForm").reset();
+  }catch(err){
+    msg("authMessage",err.message);
+  }finally{
+    $("registerBtn").disabled=false;
+  }
+};
+
+/* Logout */
+$("logoutBtn").onclick=async()=>{
+  stopCamera();
+
+  const {error}=await db.auth.signOut();
+  if(error)return msg("authMessage",error.message);
+
+  user=null;
+  profile=null;
+  office=null;
+  todayAttendance=null;
+  attendanceLoaded=false;
+
+  $("appView").classList.add("hidden");
+  $("authView").classList.remove("hidden");
+  tab(false);
+};
+
+/* Refresh dashboard and database attendance */
+$("refreshBtn").onclick=async()=>{
+  if(!user)return;
+
+  $("refreshBtn").disabled=true;
+  $("refreshBtn").textContent="Refreshing...";
+
+  try{
+    await loadData();
+    msg(
+      "attendanceActionMessage",
+      "Attendance status refreshed successfully.",
+      "success"
+    );
+  }catch(err){
+    msg("attendanceActionMessage",err.message);
+  }finally{
+    $("refreshBtn").disabled=false;
+    $("refreshBtn").textContent="Refresh";
+    updateAttendanceButtons();
+  }
+};
+
+/* Leave modal */
+$("newLeave").onclick=()=>{
+  $("leaveModal").classList.remove("hidden");
+  $("leaveStart").min=dateNow();
+  $("leaveEnd").min=dateNow();
+};
+
+$("closeLeave").onclick=()=>
+  $("leaveModal").classList.add("hidden");
+
+$("leaveForm").onsubmit=async e=>{
+  e.preventDefault();
+  clear("leaveMessage");
+
+  const start=$("leaveStart").value;
+  const end=$("leaveEnd").value;
+
+  if(end<start)return msg("leaveMessage","End date cannot be before start date.");
+
+  $("leaveSubmit").disabled=true;
+
+  try{
+    const {error}=await db.from("leave_requests").insert({
+      staff_id:user.id,
+      start_date:start,
+      end_date:end,
+      reason:$("leaveReason").value.trim()||null
+    });
+
+    if(error)throw error;
+
+    msg("leaveMessage","Leave request submitted successfully.","success");
+    $("leaveForm").reset();
+    await leaves();
+  }catch(err){
+    msg("leaveMessage","Unable to submit leave request: "+err.message);
+  }finally{
+    $("leaveSubmit").disabled=false;
+  }
+};
+
+/* Start live camera and face scanner */
+async function startCamera(){
+  clear("scanMessage");
+
+  try{
+    if(!navigator.mediaDevices?.getUserMedia){
+      throw new Error("Camera access requires HTTPS and a supported browser.");
+    }
+
+    const vision=await import(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"
+    );
+
+    const fileset=await vision.FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+
+    landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
+      baseOptions:{
+        modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        delegate:"GPU"
+      },
+      runningMode:"VIDEO",
+      numFaces:1,
+      outputFaceBlendshapes:true
+    });
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{
+        facingMode:"user",
+        width:{ideal:640},
+        height:{ideal:480}
+      },
+      audio:false
+    });
+
+    $("camera").srcObject=stream;
+    $("camera").classList.remove("hidden");
+    $("cameraPlaceholder").classList.add("hidden");
+
+    await $("camera").play();
+
+    $("startCamera").disabled=true;
+    $("stopCamera").disabled=false;
+
+    blinkClosed=false;
+    blinkOK=false;
+    faceFound=false;
+    lastTime=-1;
+
+    $("faceDot").className="dot";
+    $("faceStatus").textContent="Waiting for face...";
+    $("blinkDot").className="dot";
+    $("blinkStatus").textContent="Blink movement: Waiting";
+    $("cameraHint").textContent="Look at the camera and blink once";
+
+    scan();
+  }catch(err){
+    msg("scanMessage","Unable to start face scanner: "+err.message);
+    stopCamera();
+  }
+}
+
+/* Face and blink detection */
+function scan(){
+  const video=$("camera");
+
+  if(!landmarker||video.readyState<2){
+    raf=requestAnimationFrame(scan);
+    return;
+  }
+
+  if(video.currentTime!==lastTime){
+    lastTime=video.currentTime;
+
+    const result=landmarker.detectForVideo(video,performance.now());
+    const found=!!result.faceLandmarks?.length;
+
+    faceFound=found;
+
+    $("faceDot").className="dot "+(found?"good":"bad");
+    $("faceStatus").textContent=found
+      ?"Face detected. Keep your face in frame."
+      :"No face detected. Move into the frame.";
+
+    const categories=result.faceBlendshapes?.[0]?.categories||[];
+
+    const left=categories.find(x=>x.categoryName==="eyeBlinkLeft")?.score||0;
+    const right=categories.find(x=>x.categoryName==="eyeBlinkRight")?.score||0;
+    const blink=(left+right)/2;
+
+    if(found&&!blinkOK){
+      if(blink>.55)blinkClosed=true;
+
+      if(blinkClosed&&blink<.25){
+        blinkOK=true;
+        $("blinkDot").className="dot good";
+        $("blinkStatus").textContent="Blink movement detected";
+        $("cameraHint").textContent="Blink movement detected";
+      }else{
+        $("blinkStatus").textContent=
+          blinkClosed?"Open your eyes":"Please blink once";
+      }
+    }
+
+    if(!found){
+      $("blinkDot").className="dot";
+      $("blinkStatus").textContent="Waiting for face...";
+    }
+  }
+
+  updateAttendanceButtons();
+  raf=requestAnimationFrame(scan);
+}
+
+/* Attendance button state is based on database record */
+function updateAttendanceButtons(){
+  const checkInBtn=$("checkInBtn");
+  const checkOutBtn=$("checkOutBtn");
+
+  if(!checkInBtn||!checkOutBtn)return;
+
+  const checkedIn=!!todayAttendance?.check_in;
+  const checkedOut=!!todayAttendance?.check_out;
+
+  const scannerReady=!!(
+    stream &&
+    faceFound &&
+    blinkOK
+  );
+
+  const ready=scannerReady&&!attendanceBusy&&attendanceLoaded;
+
+  if(!attendanceLoaded){
+    checkInBtn.disabled=true;
+    checkOutBtn.disabled=true;
+    checkInBtn.textContent="Loading Attendance...";
+    checkOutBtn.textContent="Loading Attendance...";
+    return;
+  }
+
+  /* Check-In */
+  if(checkedIn){
+    checkInBtn.disabled=true;
+    checkInBtn.textContent="Already Checked In";
+  }else{
+    checkInBtn.disabled=!ready;
+    checkInBtn.textContent=
+      attendanceBusy?"Processing...":"Check In";
+  }
+
+  /* Check-Out */
+  if(!checkedIn){
+    checkOutBtn.disabled=true;
+    checkOutBtn.textContent="Check In First";
+  }else if(checkedOut){
+    checkOutBtn.disabled=true;
+    checkOutBtn.textContent="Already Checked Out";
+  }else{
+    checkOutBtn.disabled=!ready;
+    checkOutBtn.textContent=
+      attendanceBusy
+        ?"Processing..."
+        :scannerReady
+          ?"Check Out"
+          :"Start Scanner for Check Out";
+  }
+}
+
+/* Current GPS location */
+function currentPosition(){
+  return new Promise((resolve,reject)=>{
+    if(!navigator.geolocation){
+      return reject(new Error("Geolocation is not supported by this browser."));
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      error=>{
+        const reason=
+          error.code===1?"Location permission was denied.":
+          error.code===2?"Your current location could not be determined.":
+          error.code===3?"Location request timed out.":
+          error.message;
+
+        reject(new Error(reason));
+      },
+      {
+        enableHighAccuracy:true,
+        timeout:20000,
+        maximumAge:0
+      }
+    );
+  });
+}
+
+/* Capture a new photo from live camera */
+function captureAttendancePhoto(){
+  const video=$("camera");
+
+  if(!stream||video.readyState<2||!video.videoWidth){
+    throw new Error("Start the live scanner before taking attendance.");
+  }
+
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+
+  const ctx=canvas.getContext("2d");
+  ctx.translate(canvas.width,0);
+  ctx.scale(-1,1);
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+  return new Promise((resolve,reject)=>{
+    canvas.toBlob(
+      blob=>blob
+        ?resolve(blob)
+        :reject(new Error("Unable to capture attendance photo.")),
+      "image/jpeg",
+      0.82
+    );
+  });
+}
+
+/* Submit Check-In or Check-Out */
+async function submitAttendance(kind){
+  if(attendanceBusy)return;
+
+  clear("attendanceActionMessage");
+
+  if(!attendanceLoaded){
+    msg("attendanceActionMessage","Please wait while today's attendance is loading.");
+    return;
+  }
+
+  if(!stream||!faceFound||!blinkOK){
+    msg("attendanceActionMessage","Start the scanner, keep your face in frame and complete the blink movement check.");
+    return;
+  }
+
+  if(!office){
+    msg("attendanceActionMessage","Office location is not available. Please refresh and try again.");
+    return;
+  }
+
+  /* Prevent duplicate actions based on today's loaded record */
+  if(kind==="check-in"&&todayAttendance?.check_in){
+    msg("attendanceActionMessage","You have already checked in today.");
+    await attendance();
+    return;
+  }
+
+  if(kind==="check-out"&&!todayAttendance?.check_in){
+    msg("attendanceActionMessage","Please Check In first.");
+    return;
+  }
+
+  if(kind==="check-out"&&todayAttendance?.check_out){
+    msg("attendanceActionMessage","You have already checked out today.");
+    await attendance();
+    return;
+  }
+
+  attendanceBusy=true;
+  updateAttendanceButtons();
+
+  const btn=$(
+    kind==="check-in"?"checkInBtn":"checkOutBtn"
+  );
+
+  btn.textContent="Processing...";
+
+  try{
+    const pos=await currentPosition();
+
+    const latitude=pos.coords.latitude;
+    const longitude=pos.coords.longitude;
+
+    const distance=distanceMeters(
+      latitude,
+      longitude,
+      Number(office.latitude),
+      Number(office.longitude)
+    );
+
+    if(distance>Number(office.radius_meters||50)){
+      throw new Error(
+        `You are outside the office radius (${Math.round(distance)} metres away).`
+      );
+    }
+
+    const photo=await captureAttendancePhoto();
+    const day=dateNow();
+
+    const uniqueId=window.crypto?.randomUUID
+      ?window.crypto.randomUUID()
+      :`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const filePath=`${user.id}/${day}/${kind}-${uniqueId}.jpg`;
+
+    const {error:uploadError}=await db.storage
+      .from("attendance-photos")
+      .upload(filePath,photo,{
+        contentType:"image/jpeg",
+        cacheControl:"3600",
+        upsert:false
+      });
+
+    if(uploadError){
+      throw new Error("Photo upload failed: "+uploadError.message);
+    }
+
+    const rpcName=
+      kind==="check-in"
+        ?"staff_check_in"
+        :"staff_check_out";
+
+    const {error:rpcError}=await db.rpc(rpcName,{
+      p_latitude:latitude,
+      p_longitude:longitude,
+      p_photo_path:filePath,
+      p_face_detected:true,
+      p_liveness_passed:true
+    });
+
+    if(rpcError){
+      throw new Error(rpcError.message);
+    }
+
+    msg(
+      "attendanceActionMessage",
+      kind==="check-in"
+        ?"Check-in saved successfully."
+        :"Check-out saved successfully.",
+      "success"
+    );
+
+    /* Reload database immediately after successful action */
+    await attendance();
+
+  }catch(err){
+    msg(
+      "attendanceActionMessage",
+      err.message||"Unable to save attendance."
+    );
+  }finally{
+    attendanceBusy=false;
+    updateAttendanceButtons();
+  }
+}
+
+$("checkInBtn").onclick=()=>submitAttendance("check-in");
+$("checkOutBtn").onclick=()=>submitAttendance("check-out");
+
+/* Stop camera */
+function stopCamera(){
+  if(raf)cancelAnimationFrame(raf);
+  raf=0;
+
+  if(stream){
+    stream.getTracks().forEach(track=>track.stop());
+  }
+
+  stream=null;
+
+  if(landmarker){
+    landmarker.close();
+    landmarker=null;
+  }
+
+  faceFound=false;
+  blinkOK=false;
+  blinkClosed=false;
+
+  if($("camera")){
+    $("camera").srcObject=null;
+    $("camera").classList.add("hidden");
+    $("cameraPlaceholder").classList.remove("hidden");
+    $("startCamera").disabled=false;
+    $("stopCamera").disabled=true;
+  }
+
+  $("faceDot").className="dot";
+  $("faceStatus").textContent="Face scanner is not running";
+  $("blinkDot").className="dot";
+  $("blinkStatus").textContent="Blink movement: Not checked";
+
+  updateAttendanceButtons();
+}
+
+$("startCamera").onclick=startCamera;
+$("stopCamera").onclick=stopCamera;
+
+/* GPS distance calculation */
+function distanceMeters(lat1,lon1,lat2,lon2){
+  const rad=x=>x*Math.PI/180;
+  const R=6371000;
+  const dLat=rad(lat2-lat1);
+  const dLon=rad(lon2-lon1);
+
+  const a=
+    Math.sin(dLat/2)**2+
+    Math.cos(rad(lat1))*
+    Math.cos(rad(lat2))*
+    Math.sin(dLon/2)**2;
+
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+
+/* Verify office location */
+$("verifyGps").onclick=async()=>{
+  clear("scanMessage");
+  $("verifyGps").disabled=true;
+
+  try{
+    if(!office)await loadOffice();
+
+    if(!office){
+      throw new Error("No active office location found. Please contact Admin.");
+    }
+
+    if(!navigator.geolocation){
+      throw new Error("Geolocation is not supported by this browser.");
+    }
+
+    $("gpsStatus").textContent="Checking your current location...";
+
+    navigator.geolocation.getCurrentPosition(
+      position=>{
+        const metres=distanceMeters(
+          position.coords.latitude,
+          position.coords.longitude,
+          Number(office.latitude),
+          Number(office.longitude)
+        );
+
+        const radius=Number(office.radius_meters||50);
+        const valid=metres<=radius;
+
+        $("gpsDot").className="dot "+(valid?"good":"bad");
+
+        $("gpsStatus").textContent=valid
+          ?`Office location verified · ${Math.round(metres)} metres away`
+          :`Outside office radius · ${Math.round(metres)} metres away`;
+
+        if(valid){
+          msg("scanMessage","Office location verified successfully.","success");
+        }else{
+          msg("scanMessage",`You must be within ${radius} metres of the office.`);
+        }
+
+        $("verifyGps").disabled=false;
+      },
+      error=>{
+        $("gpsDot").className="dot bad";
+        $("gpsStatus").textContent="Location verification failed";
+
+        const reason=
+          error.code===1
+            ?"Location permission was denied. Allow location access in your browser.":
+          error.code===2
+            ?"Your current location could not be determined. Check device location settings.":
+          error.code===3
+            ?"Location request timed out. Please try again.":
+          error.message;
+
+        msg("scanMessage",reason);
+        $("verifyGps").disabled=false;
+      },
+      {
+        enableHighAccuracy:true,
+        timeout:20000,
+        maximumAge:0
+      }
+    );
+  }catch(err){
+    $("gpsDot").className="dot bad";
+    $("gpsStatus").textContent="Office location unavailable";
+    msg("scanMessage","Office location error: "+err.message);
+    $("verifyGps").disabled=false;
+  }
+};
+
+/* Restore existing authenticated session */
+try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
+  if(data.session?.user){
+    await enter(data.session.user);
+  }
+}catch(err){
+  msg("authMessage",err.message);
+}
+</script>
+</body>
+</html>
