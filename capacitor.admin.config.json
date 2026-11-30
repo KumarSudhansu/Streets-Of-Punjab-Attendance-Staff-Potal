@@ -1,0 +1,13 @@
+
+{
+  "appId": "com.streetsofpunjab.admin",
+  "appName": "Streets Of Punjab Admin",
+  "webDir": "admin-www",
+  "server": {
+    "url": "https://kumarsudhansu.github.io/Streets-Of-Punjab-Attendance-Staff-Potal/admin.html",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
