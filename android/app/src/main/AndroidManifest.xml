@@ -8,7 +8,6 @@
         android:allowBackup="false"
         android:label="Streets Of Punjab Staff Attendance"
         android:icon="@drawable/ic_launcher"
-        android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
