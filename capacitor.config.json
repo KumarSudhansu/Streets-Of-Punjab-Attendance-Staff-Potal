@@ -1,0 +1,12 @@
+{
+  "appId": "com.streetsofpunjab.staff",
+  "appName": "Streets Of Punjab Staff",
+  "webDir": "www",
+  "server": {
+    "url": "https://kumarsudhansu.github.io/Streets-Of-Punjab-Attendance-Staff-Potal/",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
