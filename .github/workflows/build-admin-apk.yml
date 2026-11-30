@@ -35,11 +35,14 @@ jobs:
           cp admin.html admin-www/index.html
           cp -R assets admin-www/assets
 
+      - name: Set Admin Capacitor Config
+        run: cp capacitor.admin.config.json capacitor.config.json
+
       - name: Add Admin Android Platform
-        run: npx cap add android --config capacitor.admin.config.json
+        run: npx cap add android
 
       - name: Sync Admin Android
-        run: npx cap sync android --config capacitor.admin.config.json
+        run: npx cap sync android
 
       - name: Build Admin APK
         run: |
