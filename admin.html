@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,8 @@
 <meta name="theme-color" content="#101827">
 <title>Streets Of Punjab | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
 body{background:#101827;color:#f8fafc;min-height:100vh}
@@ -195,7 +196,7 @@ th{color:#aab7ca;font-size:12px;font-weight:600}td{color:#e2e8f0}
    <button class="purple" id="manualCheckOutBtn">＋ Manual Check-Out</button>
    <button class="gray" id="manualAuditBtn">▤ Manual Audit History</button>
   </div>
-  <p class="form-hint">Manual entries are clearly marked. Photos and face verification are not recorded for Admin-entered attendance.</p>
+  <p class="form-hint">Photo is optional. If provided, it will be attached to the manual check-in or check-out record. Face verification is not performed for Admin-entered attendance.</p>
  </div>
 </section>
 
@@ -204,7 +205,12 @@ th{color:#aab7ca;font-size:12px;font-weight:600}td{color:#e2e8f0}
  <p class="page-subtitle">Staff-wise attendance summary, including Present, Absent, Incomplete and Leave</p>
  <div class="notice">Report में हर approved staff के सभी finalized attendance days गिने जाएँगे। Current month में आज के बाद की dates को Absent नहीं माना जाएगा।</div>
  <div class="panel">
-  <div class="toolbar"><input type="month" id="reportMonth"><button class="blue" id="reportSearchBtn">Generate Report</button></div>
+  <div class="toolbar">
+   <input type="month" id="reportMonth">
+   <button class="blue" id="reportSearchBtn">Generate Report</button>
+   <button class="green" id="downloadReportBtn" disabled>↓ Download PDF</button>
+  </div>
+  <p class="report-note">PDF में staff-wise summary और totals शामिल होंगे। Days Counted calendar attendance days पर आधारित हैं।</p>
   <div id="reportSummary" class="stats"></div><div id="reportList" class="empty">Choose a month to generate the report.</div>
  </div>
 </section>
@@ -231,7 +237,7 @@ th{color:#aab7ca;font-size:12px;font-weight:600}td{color:#e2e8f0}
 
 <div id="manualModal" class="modal hidden"><div class="modal-box">
  <div class="modal-head"><h3 id="manualModalTitle">Manual Attendance</h3><button type="button" id="closeManualModal">Close</button></div>
- <div class="manual-notice">This entry will be saved as an Admin-entered manual attendance record. Please enter the actual time and a clear reason.</div>
+ <div class="manual-notice">This entry will be saved as an Admin-entered manual attendance record. Please enter the actual time and a clear reason. Photo is optional.</div>
  <form id="manualAttendanceForm">
   <input type="hidden" id="manualAction">
   <label>Staff Member</label><select id="manualStaff" required><option value="">Select approved staff</option></select>
@@ -241,6 +247,11 @@ th{color:#aab7ca;font-size:12px;font-weight:600}td{color:#e2e8f0}
   <p class="form-hint" id="manualEventHint"></p>
   <label>Actual Time</label><input type="time" id="manualEventTime" required>
   <label>Reason for Manual Entry</label><textarea id="manualReason" minlength="5" maxlength="500" required placeholder="Enter why this manual attendance entry is required (5–500 characters)"></textarea>
+  <label>Attendance Photo (Optional)</label>
+  <input type="file" id="manualPhoto" accept="image/*" capture="environment">
+  <p class="form-hint">Photo compulsory नहीं है। मोबाइल पर कैमरा खुल सकता है या आप gallery से image चुन सकते हैं। Maximum size: 5 MB.</p>
+  <img id="manualPhotoPreview" class="photo-preview hidden" alt="Selected attendance photo preview">
+  <button type="button" class="gray" id="removeManualPhoto" style="margin-top:8px">Remove Photo</button>
   <div id="manualMessage" class="message"></div>
   <div class="modal-actions"><button type="submit" class="green" id="saveManualBtn">Save Manual Attendance</button><button type="button" class="gray" id="cancelManualBtn">Cancel</button></div>
  </form>
@@ -259,6 +270,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let staffRecords=[],attendanceRecords=[],leaveRecords=[],officeRecords=[],currentAdmin=null;
+let manualPhotoFile=null,manualPhotoPreviewUrl=null,lastGeneratedReport=null;
 
 function attendanceDay(){
  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
@@ -442,7 +454,35 @@ $("closePhoto").onclick=()=>$("photoModal").classList.add("hidden");
 $("photoModal").addEventListener("click",e=>{if(e.target===$("photoModal"))$("photoModal").classList.add("hidden")});
 $("attendanceSearchBtn").onclick=()=>loadAttendance($("attendanceDate").value||attendanceDay());
 
-/* Manual attendance tools */
+/* Manual attendance tools and optional photo */
+function clearManualPhoto(){
+ manualPhotoFile=null;
+ $("manualPhoto").value="";
+ if(manualPhotoPreviewUrl){URL.revokeObjectURL(manualPhotoPreviewUrl);manualPhotoPreviewUrl=null}
+ $("manualPhotoPreview").removeAttribute("src");
+ $("manualPhotoPreview").classList.add("hidden");
+}
+$("manualPhoto").addEventListener("change",function(){
+ clearMessage("manualMessage");
+ const file=this.files&&this.files[0];
+ manualPhotoFile=null;
+ if(manualPhotoPreviewUrl){URL.revokeObjectURL(manualPhotoPreviewUrl);manualPhotoPreviewUrl=null}
+ $("manualPhotoPreview").removeAttribute("src");
+ $("manualPhotoPreview").classList.add("hidden");
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  showMessage("manualMessage","Please select a valid image file.");this.value="";return;
+ }
+ if(file.size>5*1024*1024){
+  showMessage("manualMessage","Photo size must be 5 MB or less.");this.value="";return;
+ }
+ manualPhotoFile=file;
+ manualPhotoPreviewUrl=URL.createObjectURL(file);
+ $("manualPhotoPreview").src=manualPhotoPreviewUrl;
+ $("manualPhotoPreview").classList.remove("hidden");
+});
+$("removeManualPhoto").onclick=clearManualPhoto;
+
 function populateManualStaff(){
  const select=$("manualStaff");select.replaceChildren();const first=document.createElement("option");
  first.value="";first.textContent="Select approved staff";select.appendChild(first);
@@ -456,7 +496,7 @@ function openManualModal(action){
  populateManualStaff();const selectedDate=$("attendanceDate").value||attendanceDay();
  $("manualAction").value=action;$("manualModalTitle").textContent=action==="check_in"?"Manual Check-In":"Manual Check-Out";
  $("manualAttendanceDate").value=selectedDate;$("manualEventDate").value=selectedDate;
- $("manualEventTime").value="";$("manualStaff").value="";$("manualReason").value="";clearMessage("manualMessage");
+ $("manualEventTime").value="";$("manualStaff").value="";$("manualReason").value="";clearMessage("manualMessage");clearManualPhoto();
  $("manualEventHint").textContent=action==="check_in"
  ?"For Check-In, the actual event date must match the attendance date."
  :"For Check-Out, this can be the next calendar day if the staff member worked past midnight. Attendance Date remains the original shift date.";
@@ -483,20 +523,36 @@ $("manualAttendanceForm").addEventListener("submit",async e=>{
  if(new Date(eventISO)>new Date()){showMessage("manualMessage","Future attendance times are not allowed.");return}
  const selectedStaff=staffRecords.find(s=>s.id===staffId),actionLabel=action==="check_in"?"Manual Check-In":"Manual Check-Out";
  if(!confirm("Confirm "+actionLabel+" for "+(selectedStaff?.full_name||"selected staff")+
- "\nAttendance Date: "+attendanceDate+"\nActual Event: "+eventDate+" "+eventTime+"\nReason: "+reason))return;
+ "\nAttendance Date: "+attendanceDate+"\nActual Event: "+eventDate+" "+eventTime+"\nReason: "+reason+
+ (manualPhotoFile?"\nAn optional attendance photo will also be uploaded.":"\nNo photo will be attached.")))return;
  const button=$("saveManualBtn");button.disabled=true;button.textContent="Saving...";
+ let uploadedPath=null;
  try{
-  const {error}=await db.rpc("admin_manual_attendance",{
-   p_action:action,p_staff_id:staffId,p_attendance_date:attendanceDate,p_event_time:eventISO,p_reason:reason
+  if(manualPhotoFile){
+   const extension=(manualPhotoFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   const uniqueName=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
+   const filePath="manual/"+staffId+"/"+attendanceDate+"/"+action+"_"+uniqueName+"."+extension;
+   const {data:uploadData,error:uploadError}=await db.storage.from("attendance-photos").upload(
+    filePath,manualPhotoFile,{contentType:manualPhotoFile.type,upsert:false}
+   );
+   if(uploadError)throw new Error("Photo upload failed: "+uploadError.message);
+   uploadedPath=uploadData.path;
+  }
+  const {error}=await db.rpc("admin_manual_attendance_with_photo",{
+   p_action:action,p_staff_id:staffId,p_attendance_date:attendanceDate,
+   p_event_time:eventISO,p_reason:reason,p_photo_path:uploadedPath
   });
-  if(error)throw error;
-  $("manualModal").classList.add("hidden");
+  if(error){
+   if(uploadedPath)await db.storage.from("attendance-photos").remove([uploadedPath]);
+   throw error;
+  }
+  $("manualModal").classList.add("hidden");clearManualPhoto();
   showMessage("globalMessage",actionLabel+" saved successfully for "+(selectedStaff?.full_name||"staff member")+".","success");
   await loadAttendance($("attendanceDate").value||attendanceDate);renderDashboard();
  }catch(err){showMessage("manualMessage",err.message||"Unable to save manual attendance.")}
  finally{button.disabled=false;button.textContent="Save Manual Attendance"}
 });
-function closeManualModal(){$("manualModal").classList.add("hidden")}
+function closeManualModal(){clearManualPhoto();$("manualModal").classList.add("hidden")}
 $("closeManualModal").onclick=closeManualModal;$("cancelManualBtn").onclick=closeManualModal;
 $("manualModal").addEventListener("click",e=>{if(e.target===$("manualModal"))closeManualModal()});
 
@@ -587,6 +643,7 @@ function dateAdd(dateString,days){
 function dateRange(start,end){const result=[];for(let d=start;d<=end;d=dateAdd(d,1))result.push(d);return result}
 async function generateReport(){
  const month=$("reportMonth").value;
+ lastGeneratedReport=null;$("downloadReportBtn").disabled=true;
  if(!month){$("reportList").textContent="Please select a month first.";return}
  const start=month+"-01",[y,m]=month.split("-").map(Number);
  const endExclusive=dateAdd(start,new Date(Date.UTC(y,m,0)).getUTCDate()),lastDate=dateAdd(endExclusive,-1),today=attendanceDay();
@@ -618,13 +675,22 @@ async function generateReport(){
   totalPresent+=present;totalAbsent+=absent;totalIncomplete+=incomplete;totalLeave+=leave;totalDays+=counted;
   summaries.push({staff,present,absent,incomplete,leave,counted});
  });
+ lastGeneratedReport={
+  month,start,reportEnd,staffCount:approved.length,daysInPeriod:dates.length,totalDays,
+  totalPresent,totalAbsent,totalIncomplete,totalLeave,
+  summaries:summaries.map(item=>({
+   name:item.staff.full_name||"Unnamed Staff",counted:item.counted,present:item.present,
+   absent:item.absent,incomplete:item.incomplete,leave:item.leave
+  }))
+ };
+ $("downloadReportBtn").disabled=false;
  $("reportSummary").replaceChildren();
  [["Staff",approved.length],["Present",totalPresent],["Absent",totalAbsent],["Incomplete",totalIncomplete],["Leave",totalLeave],["Staff-Days",totalDays]].forEach(([label,value])=>{
   const d=document.createElement("div");d.className="stat";const sm=document.createElement("small");sm.textContent=label;
   const strong=document.createElement("strong");strong.textContent=value;d.append(sm,strong);$("reportSummary").append(d);
  });
  const list=$("reportList");list.replaceChildren();const info=document.createElement("p");info.className="report-note";
- info.textContent="Report period: "+shortDate(start)+" to "+shortDate(reportEnd)+". Future dates are excluded. Absent days are inferred from approved staff with no attendance record and no approved leave.";
+ info.textContent="Report period: "+shortDate(start)+" to "+shortDate(reportEnd)+". Future dates are excluded. Absent days are inferred from approved staff with no attendance record and no approved leave. Days Counted are calendar attendance days, not an individual staff roster schedule.";
  list.appendChild(info);
  if(!summaries.length){list.append("No approved staff members found.");return}
  const rows=summaries.map(item=>{
@@ -634,7 +700,43 @@ async function generateReport(){
  });
  list.appendChild(makeTable(["Staff","Days Counted","Present","Absent","Incomplete","Leave","Present %"],rows));
 }
+function downloadMonthlyReport(){
+ if(!lastGeneratedReport){alert("Please generate a report first.");return}
+ if(!window.jspdf||!window.jspdf.jsPDF){alert("PDF library could not load. Check your internet connection and reload the page.");return}
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+ const report=lastGeneratedReport;
+ doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("STREETS OF PUNJAB",14,16);
+ doc.setFont("helvetica","normal");doc.setFontSize(13);doc.text("Monthly Attendance Report",14,24);
+ doc.setFontSize(9);
+ doc.text("Month: "+report.month,14,31);
+ doc.text("Report Period: "+report.start+" to "+report.reportEnd,14,37);
+ doc.text("Total Staff: "+report.staffCount,14,45);
+ doc.text("Days in Period: "+report.daysInPeriod,58,45);
+ doc.text("Present: "+report.totalPresent,112,45);
+ doc.text("Absent: "+report.totalAbsent,151,45);
+ doc.text("Incomplete: "+report.totalIncomplete,190,45);
+ doc.text("Leave: "+report.totalLeave,241,45);
+ const body=report.summaries.map(item=>[
+  item.name,item.counted,item.present,item.absent,item.incomplete,item.leave,
+  item.counted?Math.round(item.present/item.counted*100)+"%":"—"
+ ]);
+ doc.autoTable({
+  startY:52,
+  head:[["Staff Name","Days Counted","Present","Absent","Incomplete","Leave","Present %"]],
+  body,
+  foot:[["TOTAL",report.totalDays,report.totalPresent,report.totalAbsent,report.totalIncomplete,report.totalLeave,""]],
+  theme:"grid",
+  styles:{font:"helvetica",fontSize:8,cellPadding:2.5,overflow:"linebreak"},
+  headStyles:{fillColor:[30,45,65],textColor:255},
+  footStyles:{fillColor:[230,235,242],textColor:20,fontStyle:"bold"},
+  margin:{left:14,right:14}
+ });
+ const safeMonth=report.month.replace(/[^0-9-]/g,"");
+ doc.save("Streets-Of-Punjab-Attendance-"+safeMonth+".pdf");
+}
 $("reportSearchBtn").onclick=generateReport;
+$("downloadReportBtn").onclick=downloadMonthlyReport;
 
 $("refreshBtn").onclick=async()=>{
  $("refreshBtn").disabled=true;$("refreshBtn").textContent="Refreshing...";
