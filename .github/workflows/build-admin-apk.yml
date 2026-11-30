@@ -1,0 +1,54 @@
+
+name: Streets Of Punjab Admin APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Prepare Admin Website
+        run: |
+          mkdir -p admin-www
+          cp admin.html admin-www/index.html
+          cp -R assets admin-www/assets
+
+      - name: Add Admin Android Platform
+        run: npx cap add android --config capacitor.admin.config.json
+
+      - name: Sync Admin Android
+        run: npx cap sync android --config capacitor.admin.config.json
+
+      - name: Build Admin APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Streets-Of-Punjab-ADMIN-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
