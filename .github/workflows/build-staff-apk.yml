@@ -32,7 +32,7 @@ jobs:
       - name: Add Android Platform
         run: npx cap add android
 
-      - name: Add Location Permissions
+      - name: Add Camera and Location Permissions
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -40,18 +40,23 @@ jobs:
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
 
-          permissions = """    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-          """
+          permissions = [
+              '    <uses-permission android:name="android.permission.CAMERA" />',
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />',
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />'
+          ]
 
-          if "ACCESS_COARSE_LOCATION" not in content:
-              content = content.replace(
-                  "    <application",
-                  permissions + "    <application",
-                  1
-              )
+          for permission in permissions:
+              if permission not in content:
+                  content = content.replace(
+                      '<application',
+                      permission + '\n    <application',
+                      1
+                  )
 
           manifest.write_text(content)
+          print("Camera and Location permissions added.")
+
           PY
 
       - name: Generate Staff App Icon and Splash
