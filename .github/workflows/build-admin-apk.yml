@@ -41,6 +41,9 @@ jobs:
       - name: Add Admin Android Platform
         run: npx cap add android
 
+      - name: Generate Admin App Logo and Splash
+        run: npx capacitor-assets generate --android
+
       - name: Sync Admin Android
         run: npx cap sync android
 
