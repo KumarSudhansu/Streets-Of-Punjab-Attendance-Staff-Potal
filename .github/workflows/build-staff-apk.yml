@@ -32,6 +32,28 @@ jobs:
       - name: Add Android Platform
         run: npx cap add android
 
+      - name: Add Location Permissions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text()
+
+          permissions = """    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+          """
+
+          if "ACCESS_COARSE_LOCATION" not in content:
+              content = content.replace(
+                  "    <application",
+                  permissions + "    <application",
+                  1
+              )
+
+          manifest.write_text(content)
+          PY
+
       - name: Generate Staff App Icon and Splash
         run: npx capacitor-assets generate --android
 
