@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +6,7 @@
 <meta name="theme-color" content="#09111e">
 <title>Streets Of Punjab | Staff Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 :root{
   color-scheme:dark;
@@ -75,6 +75,24 @@ th{color:#9eafc4;font-size:10px;text-transform:uppercase}
 label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px;color:#d7e1ef}
 input,textarea{width:100%;background:#0a1422;border:1px solid #354760;border-radius:11px;color:white;padding:13px;min-height:47px;outline:none}
 input:focus,textarea:focus{border-color:#5b95ff}
+
+/* Password visibility controls */
+.password-wrap{position:relative;width:100%}
+.password-wrap input{padding-right:58px}
+.password-toggle{
+  position:absolute;
+  right:5px;
+  top:5px;
+  height:37px;
+  min-width:44px;
+  padding:5px 10px;
+  background:#263b58;
+  border:1px solid #40536d;
+  border-radius:9px;
+  font-size:17px;
+}
+.password-toggle:focus{outline:2px solid #5b95ff;outline-offset:2px}
+
 .drawer-backdrop{position:fixed;inset:0;background:#0009;z-index:29}
 .drawer{position:fixed;z-index:30;right:0;top:0;height:100dvh;width:min(440px,92vw);overflow:auto;background:#101c2e;border-left:1px solid #40536d;padding:19px;box-shadow:-15px 0 50px #0008}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
@@ -82,6 +100,7 @@ input:focus,textarea:focus{border-color:#5b95ff}
 .drawer .card{background:#142238}
 .modal{position:fixed;inset:0;background:#000b;z-index:40;display:grid;place-items:center;padding:15px}
 .modal-card{width:min(500px,100%);background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:20px;max-height:90vh;overflow:auto}
+
 @media(max-width:600px){
   .shell{padding:10px}
   .welcome{align-items:flex-start;flex-direction:column}
@@ -95,6 +114,7 @@ input:focus,textarea:focus{border-color:#5b95ff}
 }
 </style>
 </head>
+
 <body>
 
 <section id="authView" class="auth">
@@ -102,30 +122,93 @@ input:focus,textarea:focus{border-color:#5b95ff}
     <img src="assets/logo.png" class="logo" alt="Streets Of Punjab Logo">
     <h1 class="brand-title">Streets Of Punjab</h1>
     <p class="sub">STAFF PORTAL<br>EMPLOYEE ATTENDANCE MANAGEMENT</p>
+
     <div class="tabs">
       <button id="loginTab" class="active" type="button">Staff Login</button>
       <button id="registerTab" type="button">New Registration</button>
     </div>
+
+    <!-- MOBILE NUMBER LOGIN -->
     <form id="loginForm">
-      <label for="loginEmail">Email Address</label>
-      <input id="loginEmail" type="email" autocomplete="email" placeholder="Enter your email" required>
+      <label for="loginPhone">Mobile Number</label>
+      <input
+        id="loginPhone"
+        type="tel"
+        inputmode="numeric"
+        autocomplete="tel-national"
+        maxlength="10"
+        pattern="[6-9][0-9]{9}"
+        placeholder="Enter your 10-digit mobile number"
+        required
+      >
+
       <label for="loginPassword">Password</label>
-      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
-      <button class="primary wide" id="loginBtn">Sign In</button>
+      <div class="password-wrap">
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Enter password"
+          required
+        >
+        <button
+          class="password-toggle"
+          type="button"
+          data-password-target="loginPassword"
+          aria-label="Show password"
+          aria-pressed="false"
+        >👁</button>
+      </div>
+
+      <button class="primary wide" id="loginBtn" type="submit">Sign In</button>
     </form>
+
+    <!-- STAFF REGISTRATION -->
     <form id="registerForm" class="hidden">
       <label for="fullName">Full Name</label>
       <input id="fullName" maxlength="100" placeholder="Enter full name" required>
+
       <label for="phone">Mobile Number</label>
-      <input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required>
+      <input
+        id="phone"
+        type="tel"
+        inputmode="numeric"
+        maxlength="10"
+        pattern="[6-9][0-9]{9}"
+        placeholder="10-digit mobile number"
+        required
+      >
+
       <label for="email">Email Address</label>
-      <input id="email" type="email" placeholder="Enter email address" required>
+      <input id="email" type="email" autocomplete="email" placeholder="Enter email address" required>
+
       <label for="password">Create Password</label>
-      <input id="password" type="password" minlength="8" placeholder="At least 8 characters" required>
-      <button class="primary wide" id="registerBtn">Create Staff Account</button>
+      <div class="password-wrap">
+        <input
+          id="password"
+          type="password"
+          minlength="8"
+          autocomplete="new-password"
+          placeholder="At least 8 characters"
+          required
+        >
+        <button
+          class="password-toggle"
+          type="button"
+          data-password-target="password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >👁</button>
+      </div>
+
+      <button class="primary wide" id="registerBtn" type="submit">Create Staff Account</button>
     </form>
+
     <div id="authMessage" class="msg"></div>
-    <p class="muted" style="text-align:center;margin-top:18px">Staff accounts require Admin approval before attendance access.</p>
+
+    <p class="muted" style="text-align:center;margin-top:18px">
+      Staff accounts require Admin approval before attendance access.
+    </p>
   </div>
 </section>
 
@@ -134,6 +217,7 @@ input:focus,textarea:focus{border-color:#5b95ff}
     <div class="brand">
       <img src="assets/logo.png" alt="Streets Of Punjab Logo">
     </div>
+
     <div class="menu-area">
       <button class="menu-btn" id="menuBtn" aria-label="Open menu">⋮</button>
       <div id="menuPopup" class="menu-popup hidden">
@@ -149,13 +233,19 @@ input:focus,textarea:focus{border-color:#5b95ff}
 
   <section id="pendingView" class="card hidden" style="text-align:center;padding:34px">
     <h2>Approval Pending</h2>
-    <p id="pendingText" class="muted" style="margin-top:10px">Your registration is awaiting Admin approval.</p>
-    <div class="info">You will be able to access attendance features after your account is approved.</div>
+    <p id="pendingText" class="muted" style="margin-top:10px">
+      Your registration is awaiting Admin approval.
+    </p>
+    <div class="info">
+      You will be able to access attendance features after your account is approved.
+    </div>
   </section>
 
   <section id="rejectedView" class="card hidden" style="text-align:center;padding:34px">
     <h2>Registration Not Approved</h2>
-    <p class="muted" style="margin-top:10px">Your staff registration has not been approved. Please contact the Admin team.</p>
+    <p class="muted" style="margin-top:10px">
+      Your staff registration has not been approved. Please contact the Admin team.
+    </p>
   </section>
 
   <section id="dashboard" class="hidden">
@@ -169,9 +259,18 @@ input:focus,textarea:focus{border-color:#5b95ff}
     </section>
 
     <section class="metrics">
-      <div class="metric"><small>Attendance Records · This Month</small><strong id="monthRecords">—</strong></div>
-      <div class="metric"><small>Present Days · This Month</small><strong id="monthPresent">—</strong></div>
-      <div class="metric"><small>Leave Requests</small><strong id="leaveCount">—</strong></div>
+      <div class="metric">
+        <small>Attendance Records · This Month</small>
+        <strong id="monthRecords">—</strong>
+      </div>
+      <div class="metric">
+        <small>Present Days · This Month</small>
+        <strong id="monthPresent">—</strong>
+      </div>
+      <div class="metric">
+        <small>Leave Requests</small>
+        <strong id="leaveCount">—</strong>
+      </div>
     </section>
 
     <section class="card">
@@ -185,9 +284,18 @@ input:focus,textarea:focus{border-color:#5b95ff}
         <div id="cameraHint" class="hint">Verify your office location to begin</div>
       </div>
 
-      <div class="status"><span class="dot" id="faceDot"></span><span id="faceStatus">Face scanner is not running</span></div>
-      <div class="status"><span class="dot" id="blinkDot"></span><span id="blinkStatus">Blink movement: Not checked</span></div>
-      <div class="status"><span class="dot" id="gpsDot"></span><span id="gpsStatus">Office location: Not loaded</span></div>
+      <div class="status">
+        <span class="dot" id="faceDot"></span>
+        <span id="faceStatus">Face scanner is not running</span>
+      </div>
+      <div class="status">
+        <span class="dot" id="blinkDot"></span>
+        <span id="blinkStatus">Blink movement: Not checked</span>
+      </div>
+      <div class="status">
+        <span class="dot" id="gpsDot"></span>
+        <span id="gpsStatus">Office location: Not loaded</span>
+      </div>
 
       <div class="row">
         <button class="primary" id="verifyGps">Verify Location</button>
@@ -198,7 +306,10 @@ input:focus,textarea:focus{border-color:#5b95ff}
 
       <div id="scanMessage" class="msg"></div>
       <div id="attendanceActionMessage" class="msg"></div>
-      <div class="info">The scanner checks face presence and blink movement only. It does not identify the staff member or provide spoof-resistant biometric verification. GPS accuracy can also vary by device.</div>
+
+      <div class="info">
+        The scanner checks face presence and blink movement only. It does not identify the staff member or provide spoof-resistant biometric verification. GPS accuracy can also vary by device.
+      </div>
     </section>
 
     <section class="card">
@@ -212,11 +323,13 @@ input:focus,textarea:focus{border-color:#5b95ff}
 </main>
 
 <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+
 <aside id="drawer" class="drawer hidden">
   <div class="drawer-head">
     <h2 id="drawerTitle">Attendance Overview</h2>
     <button class="drawer-close" id="drawerClose">Close</button>
   </div>
+
   <section id="overviewPanel">
     <div class="card">
       <h3>Today's Attendance</h3>
@@ -224,15 +337,20 @@ input:focus,textarea:focus{border-color:#5b95ff}
       <div class="info">Your attendance status is loaded from your staff account.</div>
     </div>
   </section>
+
   <section id="leavePanel" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div><h3>Leave Management</h3><p class="muted">Submit and track leave requests</p></div>
+        <div>
+          <h3>Leave Management</h3>
+          <p class="muted">Submit and track leave requests</p>
+        </div>
         <button class="primary" id="newLeave">New Request</button>
       </div>
       <div id="leaveHistory" class="empty">Loading leave requests...</div>
     </div>
   </section>
+
   <section id="accountPanel" class="hidden">
     <div class="card">
       <h3>Account Information</h3>
@@ -245,10 +363,13 @@ input:focus,textarea:focus{border-color:#5b95ff}
       <div class="info">Office location access is controlled by the Admin configuration.</div>
     </div>
   </section>
+
   <section id="settingsPanel" class="hidden">
     <div class="card">
       <h3>Settings</h3>
-      <p class="muted">Settings options will be added after you confirm which controls should be available here.</p>
+      <p class="muted">
+        Settings options will be added after you confirm which controls should be available here.
+      </p>
     </div>
   </section>
 </aside>
@@ -259,14 +380,18 @@ input:focus,textarea:focus{border-color:#5b95ff}
       <h3>New Leave Request</h3>
       <button class="secondary" id="closeLeave">Close</button>
     </div>
+
     <form id="leaveForm">
       <label for="leaveStart">Start Date</label>
       <input id="leaveStart" type="date" required>
+
       <label for="leaveEnd">End Date</label>
       <input id="leaveEnd" type="date" required>
+
       <label for="leaveReason">Reason</label>
       <textarea id="leaveReason" maxlength="500" placeholder="Enter reason for leave"></textarea>
-      <button class="primary wide" id="leaveSubmit">Submit Leave Request</button>
+
+      <button class="primary wide" id="leaveSubmit" type="submit">Submit Leave Request</button>
       <div id="leaveMessage" class="msg"></div>
     </form>
   </div>
@@ -275,6 +400,7 @@ input:focus,textarea:focus{border-color:#5b95ff}
 <script type="module">
 const SUPABASE_URL="https://xtmhytrvzfzsgxdgxany.supabase.co";
 const SUPABASE_KEY="sb_publishable_Ip4Tgf_-8gDAvUgrMVVdxQ_6NpS0dqN";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
@@ -283,12 +409,46 @@ let blinkClosed=false,blinkOK=false,faceFound=false,todayAttendance=null;
 let attendanceBusy=false,attendanceLoaded=false;
 let locationVerified=false,verifiedPosition=null,scannerStarting=false;
 
+/* General messages */
 function msg(id,text,type="error"){
-  const el=$(id);el.textContent=text;el.className="msg show "+type;
+  const el=$(id);
+  el.textContent=text;
+  el.className="msg show "+type;
 }
-function clear(id){const el=$(id);el.textContent="";el.className="msg";}
+function clear(id){
+  const el=$(id);
+  el.textContent="";
+  el.className="msg";
+}
 
-/* Actual Indian calendar date: used for photo storage and leave dates */
+/* Password show/hide buttons */
+document.querySelectorAll("[data-password-target]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const input=$(button.dataset.passwordTarget);
+    if(!input)return;
+
+    const show=input.type==="password";
+    input.type=show?"text":"password";
+    button.textContent=show?"🙈":"👁";
+    button.setAttribute("aria-label",show?"Hide password":"Show password");
+    button.setAttribute("aria-pressed",String(show));
+  });
+});
+
+/* Indian mobile number formatting */
+function cleanMobile(value){
+  return String(value||"").replace(/\D/g,"").slice(0,10);
+}
+
+$("loginPhone").addEventListener("input",()=>{
+  $("loginPhone").value=cleanMobile($("loginPhone").value);
+});
+
+$("phone").addEventListener("input",()=>{
+  $("phone").value=cleanMobile($("phone").value);
+});
+
+/* Actual Indian calendar date */
 function dateNow(){
   return new Intl.DateTimeFormat("en-CA",{
     timeZone:"Asia/Kolkata",
@@ -298,10 +458,7 @@ function dateNow(){
   }).format(new Date());
 }
 
-/*
-  Attendance day starts at 6:00 AM IST.
-  Before 6 AM, the attendance date is the previous calendar date.
-*/
+/* Attendance day starts at 6:00 AM IST */
 function attendanceDay(){
   const parts=new Intl.DateTimeFormat("en-GB",{
     timeZone:"Asia/Kolkata",
@@ -331,12 +488,22 @@ function attendanceDay(){
   ].join("-");
 }
 
-function fmt(v){return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}):"—";}
+function fmt(v){
+  return v?new Date(v).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}):"—";
+}
+
 function formatDuration(n){
   n=Math.max(0,Number(n)||0);
   return `${Math.floor(n/60)}h ${n%60}m`;
 }
-function hideViews(){["pendingView","rejectedView","dashboard"].forEach(id=>$(id).classList.add("hidden"));}
+
+function hideViews(){
+  ["pendingView","rejectedView","dashboard"].forEach(id=>{
+    $(id).classList.add("hidden");
+  });
+}
+
+/* Login / Registration tabs */
 function tab(reg){
   $("loginForm").classList.toggle("hidden",reg);
   $("registerForm").classList.toggle("hidden",!reg);
@@ -344,50 +511,84 @@ function tab(reg){
   $("registerTab").classList.toggle("active",reg);
   clear("authMessage");
 }
+
 $("loginTab").onclick=()=>tab(false);
 $("registerTab").onclick=()=>tab(true);
 
 /* Menu and side panels */
 function openPanel(name){
   $("menuPopup").classList.add("hidden");
-  ["overviewPanel","leavePanel","accountPanel","settingsPanel"].forEach(id=>$(id).classList.add("hidden"));
-  const titles={overview:"Attendance Overview",leave:"Leave Management",account:"Account Information",settings:"Settings"};
-  const panels={overview:"overviewPanel",leave:"leavePanel",account:"accountPanel",settings:"settingsPanel"};
+
+  ["overviewPanel","leavePanel","accountPanel","settingsPanel"].forEach(id=>{
+    $(id).classList.add("hidden");
+  });
+
+  const titles={
+    overview:"Attendance Overview",
+    leave:"Leave Management",
+    account:"Account Information",
+    settings:"Settings"
+  };
+
+  const panels={
+    overview:"overviewPanel",
+    leave:"leavePanel",
+    account:"accountPanel",
+    settings:"settingsPanel"
+  };
+
   $(panels[name]).classList.remove("hidden");
   $("drawerTitle").textContent=titles[name];
   $("drawer").classList.remove("hidden");
   $("drawerBackdrop").classList.remove("hidden");
+
   if(name==="leave")leaves();
 }
+
 function closePanel(){
   $("drawer").classList.add("hidden");
   $("drawerBackdrop").classList.add("hidden");
 }
-$("menuBtn").onclick=()=> $("menuPopup").classList.toggle("hidden");
-document.querySelectorAll("[data-panel]").forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
+
+$("menuBtn").onclick=()=>{
+  $("menuPopup").classList.toggle("hidden");
+};
+
+document.querySelectorAll("[data-panel]").forEach(button=>{
+  button.onclick=()=>openPanel(button.dataset.panel);
+});
+
 $("drawerClose").onclick=closePanel;
 $("drawerBackdrop").onclick=closePanel;
 
-/* Staff profile and approval */
+/* Staff profile and admin approval */
 async function enter(authUser){
   const {data:p,error}=await db.from("profiles")
     .select("id,full_name,phone,role,account_status")
-    .eq("id",authUser.id).single();
+    .eq("id",authUser.id)
+    .single();
 
-  if(error)throw new Error("Unable to load staff profile: "+error.message);
+  if(error){
+    throw new Error("Unable to load staff profile: "+error.message);
+  }
 
   if(p.role!=="staff"){
     await db.auth.signOut();
     throw new Error("This portal is for Staff accounts only. Use the Admin portal.");
   }
 
-  user=authUser;profile=p;
+  user=authUser;
+  profile=p;
+
   $("authView").classList.add("hidden");
   $("appView").classList.remove("hidden");
+
   hideViews();
 
   if(p.account_status==="pending"){
-    $("pendingText").textContent=`Hello ${p.full_name||"Staff"}, your registration is waiting for Admin approval.`;
+    $("pendingText").textContent=
+      `Hello ${p.full_name||"Staff"}, your registration is waiting for Admin approval.`;
+
     $("pendingView").classList.remove("hidden");
     return;
   }
@@ -397,7 +598,9 @@ async function enter(authUser){
     return;
   }
 
-  if(p.account_status!=="approved")throw new Error("Unknown account status. Contact Admin.");
+  if(p.account_status!=="approved"){
+    throw new Error("Unknown account status. Contact Admin.");
+  }
 
   $("dashboard").classList.remove("hidden");
   $("staffName").textContent=p.full_name||"Staff";
@@ -410,7 +613,12 @@ async function enter(authUser){
 }
 
 async function loadData(){
-  const results=await Promise.allSettled([attendance(),leaves(),loadOffice()]);
+  const results=await Promise.allSettled([
+    attendance(),
+    leaves(),
+    loadOffice()
+  ]);
+
   if(results[2].status==="rejected"){
     $("gpsStatus").textContent="Office location failed to load";
     $("gpsDot").className="dot bad";
@@ -422,15 +630,12 @@ async function loadData(){
 async function attendance(){
   attendanceLoaded=false;
   todayAttendance=null;
+
   $("todayStatus").textContent="Loading attendance...";
   $("attendanceHistory").textContent="Loading attendance history...";
+
   updateFlow();
 
-  /*
-    IMPORTANT:
-    Use attendanceDay() for database attendance_date queries.
-    Do not use calendar date here.
-  */
   const today=attendanceDay();
 
   const [historyResult,todayResult]=await Promise.all([
@@ -448,34 +653,40 @@ async function attendance(){
   ]);
 
   if(historyResult.error){
-    $("attendanceHistory").textContent="Unable to load attendance: "+historyResult.error.message;
+    $("attendanceHistory").textContent=
+      "Unable to load attendance: "+historyResult.error.message;
     $("todayStatus").textContent="Attendance could not be loaded.";
     updateFlow();
     return;
   }
 
   if(todayResult.error){
-    $("todayStatus").textContent="Unable to load attendance: "+todayResult.error.message;
+    $("todayStatus").textContent=
+      "Unable to load attendance: "+todayResult.error.message;
     $("attendanceHistory").textContent="Unable to load attendance history.";
     updateFlow();
     return;
   }
 
   const rows=historyResult.data||[];
-
-  /* Monthly metrics use the current attendance month */
   const month=today.slice(0,7);
   const monthly=rows.filter(r=>String(r.attendance_date).startsWith(month));
 
   $("monthRecords").textContent=monthly.length;
-  $("monthPresent").textContent=monthly.filter(r=>r.status==="present").length;
+  $("monthPresent").textContent=
+    monthly.filter(r=>r.status==="present").length;
 
   todayAttendance=todayResult.data||null;
   attendanceLoaded=true;
 
   if(todayAttendance){
     const r=todayAttendance;
-    const state=r.check_out?"COMPLETED":r.check_in?"CHECKED IN":"NOT CHECKED IN";
+    const state=r.check_out
+      ?"COMPLETED"
+      :r.check_in
+        ?"CHECKED IN"
+        :"NOT CHECKED IN";
+
     const duration=r.work_duration_minutes!=null
       ?formatDuration(r.work_duration_minutes)
       :(r.check_in&&!r.check_out?"In Progress":"—");
@@ -497,12 +708,14 @@ async function attendance(){
   }
 
   const table=document.createElement("table");
-  table.innerHTML="<thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Work Duration</th><th>Status</th></tr></thead>";
+  table.innerHTML=
+    "<thead><tr><th>Date</th><th>Check-in</th><th>Check-out</th><th>Work Duration</th><th>Status</th></tr></thead>";
 
   const body=document.createElement("tbody");
 
   rows.forEach(r=>{
     const tr=document.createElement("tr");
+
     [
       r.attendance_date,
       fmt(r.check_in),
@@ -511,15 +724,17 @@ async function attendance(){
         ?(r.check_in&&!r.check_out?"In Progress":"—")
         :formatDuration(r.work_duration_minutes),
       r.status||"—"
-    ].forEach(v=>{
+    ].forEach(value=>{
       const td=document.createElement("td");
-      td.textContent=v;
+      td.textContent=value;
       tr.append(td);
     });
+
     body.append(tr);
   });
 
   table.append(body);
+
   const wrap=document.createElement("div");
   wrap.className="table-wrap";
   wrap.append(table);
@@ -539,7 +754,8 @@ async function leaves(){
     .limit(20);
 
   if(error){
-    $("leaveHistory").textContent="Unable to load leave requests: "+error.message;
+    $("leaveHistory").textContent=
+      "Unable to load leave requests: "+error.message;
     $("leaveCount").textContent="—";
     return;
   }
@@ -556,21 +772,29 @@ async function leaves(){
   }
 
   const table=document.createElement("table");
-  table.innerHTML="<thead><tr><th>Dates</th><th>Reason</th><th>Status</th></tr></thead>";
+  table.innerHTML=
+    "<thead><tr><th>Dates</th><th>Reason</th><th>Status</th></tr></thead>";
 
   const body=document.createElement("tbody");
 
   rows.forEach(r=>{
     const tr=document.createElement("tr");
-    [`${r.start_date} – ${r.end_date}`,r.reason||"—",r.status||"—"].forEach(v=>{
+
+    [
+      `${r.start_date} – ${r.end_date}`,
+      r.reason||"—",
+      r.status||"—"
+    ].forEach(value=>{
       const td=document.createElement("td");
-      td.textContent=v;
+      td.textContent=value;
       tr.append(td);
     });
+
     body.append(tr);
   });
 
   table.append(body);
+
   const wrap=document.createElement("div");
   wrap.className="table-wrap";
   wrap.append(table);
@@ -580,6 +804,7 @@ async function leaves(){
 /* Office configuration */
 async function loadOffice(){
   office=null;
+
   $("gpsStatus").textContent="Loading active office location...";
   $("gpsDot").className="dot";
 
@@ -596,55 +821,122 @@ async function loadOffice(){
   const lng=Number(data.longitude);
   const radius=Number(data.radius_meters);
 
-  if(!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(radius)||radius<=0)
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(radius)||radius<=0){
     throw new Error("Office location configuration is invalid.");
+  }
 
   office=data;
-  $("gpsStatus").textContent=`${data.location_name||"Office"} loaded · ${radius} metre radius`;
+
+  $("gpsStatus").textContent=
+    `${data.location_name||"Office"} loaded · ${radius} metre radius`;
+
   $("gpsDot").className="dot";
 }
 
-/* Authentication */
-$("loginForm").onsubmit=async e=>{
-  e.preventDefault();
+/* MOBILE NUMBER AUTHENTICATION */
+$("loginForm").onsubmit=async event=>{
+  event.preventDefault();
   clear("authMessage");
+
+  const phone=cleanMobile($("loginPhone").value);
+  const password=$("loginPassword").value;
+
+  if(!/^[6-9]\d{9}$/.test(phone)){
+    return msg("authMessage","Enter a valid 10-digit Indian mobile number.");
+  }
+
+  if(!password){
+    return msg("authMessage","Please enter your password.");
+  }
+
   $("loginBtn").disabled=true;
+  $("loginBtn").textContent="Signing In...";
 
   try{
-    const {data,error}=await db.auth.signInWithPassword({
-      email:$("loginEmail").value.trim().toLowerCase(),
-      password:$("loginPassword").value
+    /*
+      This calls the Supabase Edge Function.
+      The Edge Function finds the staff email using the registered phone
+      and authenticates with the existing Supabase email/password account.
+    */
+    const {data,error}=await db.functions.invoke("staff-login-by-phone",{
+      body:{
+        phone,
+        password
+      }
     });
 
-    if(error)throw error;
-    await enter(data.user);
+    if(error){
+      throw new Error(error.message||"Mobile login failed.");
+    }
+
+    if(!data?.access_token||!data?.refresh_token){
+      throw new Error(data?.error||"Login service returned an invalid session.");
+    }
+
+    /* Establish the Supabase Auth session in this browser */
+    const {data:sessionData,error:sessionError}=await db.auth.setSession({
+      access_token:data.access_token,
+      refresh_token:data.refresh_token
+    });
+
+    if(sessionError)throw sessionError;
+
+    if(!sessionData?.session?.user){
+      throw new Error("Unable to establish your login session.");
+    }
+
+    await enter(sessionData.session.user);
+
   }catch(err){
-    msg("authMessage",err.message);
+    msg(
+      "authMessage",
+      err.message||"Unable to sign in. Check your mobile number and password."
+    );
   }finally{
     $("loginBtn").disabled=false;
+    $("loginBtn").textContent="Sign In";
   }
 };
 
-$("registerForm").onsubmit=async e=>{
-  e.preventDefault();
+/* STAFF REGISTRATION — EMAIL VERIFICATION REMAINS ENABLED */
+$("registerForm").onsubmit=async event=>{
+  event.preventDefault();
   clear("authMessage");
 
   const name=$("fullName").value.trim();
-  const phone=$("phone").value.replace(/\D/g,"");
+  const phone=cleanMobile($("phone").value);
   const email=$("email").value.trim().toLowerCase();
   const password=$("password").value;
 
-  if(name.length<2)return msg("authMessage","Please enter your full name.");
-  if(!/^[6-9]\d{9}$/.test(phone))return msg("authMessage","Enter a valid 10-digit Indian mobile number.");
-  if(password.length<8)return msg("authMessage","Password must contain at least 8 characters.");
+  if(name.length<2){
+    return msg("authMessage","Please enter your full name.");
+  }
+
+  if(!/^[6-9]\d{9}$/.test(phone)){
+    return msg("authMessage","Enter a valid 10-digit Indian mobile number.");
+  }
+
+  if(!email){
+    return msg("authMessage","Please enter your email address.");
+  }
+
+  if(password.length<8){
+    return msg("authMessage","Password must contain at least 8 characters.");
+  }
 
   $("registerBtn").disabled=true;
+  $("registerBtn").textContent="Creating Account...";
 
   try{
     const {data,error}=await db.auth.signUp({
       email,
       password,
-      options:{data:{full_name:name,phone}}
+      options:{
+        data:{
+          full_name:name,
+          phone
+        }
+      }
     });
 
     if(error)throw error;
@@ -652,24 +944,33 @@ $("registerForm").onsubmit=async e=>{
     if(data.session&&data.user){
       await enter(data.user);
     }else{
+      $("registerForm").reset();
       tab(false);
-      msg("authMessage","Registration submitted. Check your email for the Supabase confirmation link, then sign in.","success");
+
+      msg(
+        "authMessage",
+        "Registration submitted. Check your email for the Supabase confirmation link. After email verification, wait for Admin approval before signing in.",
+        "success"
+      );
     }
 
-    $("registerForm").reset();
   }catch(err){
     msg("authMessage",err.message);
   }finally{
     $("registerBtn").disabled=false;
+    $("registerBtn").textContent="Create Staff Account";
   }
 };
 
-/* Logout and refresh */
+/* Logout */
 $("logoutBtn").onclick=async()=>{
   stopCamera();
 
   const {error}=await db.auth.signOut();
-  if(error)return msg("authMessage",error.message);
+
+  if(error){
+    return msg("authMessage",error.message);
+  }
 
   user=null;
   profile=null;
@@ -678,11 +979,15 @@ $("logoutBtn").onclick=async()=>{
   attendanceLoaded=false;
 
   closePanel();
+
   $("appView").classList.add("hidden");
   $("authView").classList.remove("hidden");
+
+  $("loginForm").reset();
   tab(false);
 };
 
+/* Refresh */
 $("refreshBtn").onclick=async()=>{
   if(!user)return;
 
@@ -705,16 +1010,20 @@ $("newLeave").onclick=()=>{
   $("leaveEnd").min=dateNow();
 };
 
-$("closeLeave").onclick=()=>$("leaveModal").classList.add("hidden");
+$("closeLeave").onclick=()=>{
+  $("leaveModal").classList.add("hidden");
+};
 
-$("leaveForm").onsubmit=async e=>{
-  e.preventDefault();
+$("leaveForm").onsubmit=async event=>{
+  event.preventDefault();
   clear("leaveMessage");
 
   const start=$("leaveStart").value;
   const end=$("leaveEnd").value;
 
-  if(end<start)return msg("leaveMessage","End date cannot be before start date.");
+  if(end<start){
+    return msg("leaveMessage","End date cannot be before start date.");
+  }
 
   $("leaveSubmit").disabled=true;
 
@@ -730,7 +1039,9 @@ $("leaveForm").onsubmit=async e=>{
 
     msg("leaveMessage","Leave request submitted successfully.","success");
     $("leaveForm").reset();
+
     await leaves();
+
   }catch(err){
     msg("leaveMessage","Unable to submit leave request: "+err.message);
   }finally{
@@ -742,35 +1053,44 @@ $("leaveForm").onsubmit=async e=>{
 function distanceMeters(lat1,lon1,lat2,lon2){
   const rad=x=>x*Math.PI/180;
   const R=6371000;
+
   const dLat=rad(lat2-lat1);
   const dLon=rad(lon2-lon1);
+
   const a=
     Math.sin(dLat/2)**2+
     Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+
   return 2*R*Math.asin(Math.sqrt(a));
 }
 
 function currentPosition(){
   return new Promise((resolve,reject)=>{
-    if(!navigator.geolocation)return reject(new Error("Geolocation is not supported."));
+    if(!navigator.geolocation){
+      return reject(new Error("Geolocation is not supported."));
+    }
 
-    navigator.geolocation.getCurrentPosition(resolve,error=>{
-      const reason=
-        error.code===1?"Location permission was denied.":
-        error.code===2?"Current location could not be determined.":
-        error.code===3?"Location request timed out.":
-        error.message;
+    navigator.geolocation.getCurrentPosition(
+      resolve,
+      error=>{
+        const reason=
+          error.code===1?"Location permission was denied.":
+          error.code===2?"Current location could not be determined.":
+          error.code===3?"Location request timed out.":
+          error.message;
 
-      reject(new Error(reason));
-    },{
-      enableHighAccuracy:true,
-      timeout:20000,
-      maximumAge:0
-    });
+        reject(new Error(reason));
+      },
+      {
+        enableHighAccuracy:true,
+        timeout:20000,
+        maximumAge:0
+      }
+    );
   });
 }
 
-/* Reset the step-by-step verification flow */
+/* Reset verification */
 function resetVerification(){
   stopCamera();
 
@@ -790,6 +1110,7 @@ function resetVerification(){
   updateFlow();
 }
 
+/* Attendance flow */
 function updateFlow(){
   const checkedIn=!!todayAttendance?.check_in;
   const checkedOut=!!todayAttendance?.check_out;
@@ -845,7 +1166,7 @@ function updateFlow(){
   }
 }
 
-/* Location verification must happen before each scanner session */
+/* GPS verification */
 $("verifyGps").onclick=async()=>{
   clear("scanMessage");
   $("verifyGps").disabled=true;
@@ -858,7 +1179,8 @@ $("verifyGps").onclick=async()=>{
     const lng=pos.coords.longitude;
 
     const distance=distanceMeters(
-      lat,lng,
+      lat,
+      lng,
       Number(office.latitude),
       Number(office.longitude)
     );
@@ -868,22 +1190,33 @@ $("verifyGps").onclick=async()=>{
     if(distance>radius){
       locationVerified=false;
       verifiedPosition=null;
+
       $("gpsDot").className="dot bad";
-      $("gpsStatus").textContent=`Outside office radius · ${Math.round(distance)} metres away`;
+      $("gpsStatus").textContent=
+        `Outside office radius · ${Math.round(distance)} metres away`;
+
       throw new Error(`You must be within ${radius} metres of the office.`);
     }
 
     locationVerified=true;
+
     verifiedPosition={
-      lat,lng,
+      lat,
+      lng,
       accuracy:pos.coords.accuracy,
       time:Date.now()
     };
 
     $("gpsDot").className="dot good";
-    $("gpsStatus").textContent=`Office location verified · ${Math.round(distance)} metres away`;
+    $("gpsStatus").textContent=
+      `Office location verified · ${Math.round(distance)} metres away`;
 
-    msg("scanMessage","Office location verified successfully. Start the live scanner.","success");
+    msg(
+      "scanMessage",
+      "Office location verified successfully. Start the live scanner.",
+      "success"
+    );
+
   }catch(err){
     $("gpsDot").className="dot bad";
     msg("scanMessage",err.message);
@@ -893,9 +1226,12 @@ $("verifyGps").onclick=async()=>{
   }
 };
 
-/* Start live face scanner only after location verification */
+/* Start live face scanner */
 async function startCamera(){
-  if(!locationVerified)return msg("scanMessage","Please verify your office location first.");
+  if(!locationVerified){
+    return msg("scanMessage","Please verify your office location first.");
+  }
+
   if(scannerStarting||stream)return;
 
   scannerStarting=true;
@@ -903,10 +1239,13 @@ async function startCamera(){
   clear("scanMessage");
 
   try{
-    if(!navigator.mediaDevices?.getUserMedia)
+    if(!navigator.mediaDevices?.getUserMedia){
       throw new Error("Camera access requires HTTPS and a supported browser.");
+    }
 
-    const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+    const vision=await import(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm"
+    );
 
     const fileset=await vision.FilesetResolver.forVisionTasks(
       "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
@@ -914,7 +1253,8 @@ async function startCamera(){
 
     landmarker=await vision.FaceLandmarker.createFromOptions(fileset,{
       baseOptions:{
-        modelAssetPath:"https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        modelAssetPath:
+          "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
         delegate:"GPU"
       },
       runningMode:"VIDEO",
@@ -948,8 +1288,14 @@ async function startCamera(){
     $("blinkStatus").textContent="Blink movement: Waiting";
     $("cameraHint").textContent="Look at the camera and blink once";
 
-    msg("scanMessage","Scanner started. Complete the face and blink checks.","success");
+    msg(
+      "scanMessage",
+      "Scanner started. Complete the face and blink checks.",
+      "success"
+    );
+
     scan();
+
   }catch(err){
     msg("scanMessage","Unable to start face scanner: "+err.message);
     stopCamera();
@@ -979,6 +1325,7 @@ function scan(){
     faceFound=found;
 
     $("faceDot").className="dot "+(found?"good":"bad");
+
     $("faceStatus").textContent=
       found
         ?"Face detected. Keep your face in frame."
@@ -986,8 +1333,12 @@ function scan(){
 
     const categories=result.faceBlendshapes?.[0]?.categories||[];
 
-    const left=categories.find(x=>x.categoryName==="eyeBlinkLeft")?.score||0;
-    const right=categories.find(x=>x.categoryName==="eyeBlinkRight")?.score||0;
+    const left=
+      categories.find(x=>x.categoryName==="eyeBlinkLeft")?.score||0;
+
+    const right=
+      categories.find(x=>x.categoryName==="eyeBlinkRight")?.score||0;
+
     const blink=(left+right)/2;
 
     if(found&&!blinkOK){
@@ -999,7 +1350,8 @@ function scan(){
         $("blinkStatus").textContent="Blink movement detected";
         $("cameraHint").textContent="Verification checks complete";
       }else{
-        $("blinkStatus").textContent=blinkClosed?"Open your eyes":"Please blink once";
+        $("blinkStatus").textContent=
+          blinkClosed?"Open your eyes":"Please blink once";
       }
     }
 
@@ -1015,12 +1367,13 @@ function scan(){
   raf=requestAnimationFrame(scan);
 }
 
-/* Capture photo */
+/* Capture attendance photo */
 function captureAttendancePhoto(){
   const video=$("camera");
 
-  if(!stream||video.readyState<2||!video.videoWidth)
+  if(!stream||video.readyState<2||!video.videoWidth){
     throw new Error("Start the live scanner before taking attendance.");
+  }
 
   const canvas=document.createElement("canvas");
   canvas.width=video.videoWidth;
@@ -1048,32 +1401,39 @@ async function submitAttendance(kind){
 
   clear("attendanceActionMessage");
 
-  if(!attendanceLoaded)
+  if(!attendanceLoaded){
     return msg("attendanceActionMessage","Please wait while attendance is loading.");
+  }
 
-  if(!locationVerified)
+  if(!locationVerified){
     return msg("attendanceActionMessage","Please verify your office location first.");
+  }
 
-  if(!stream||!faceFound||!blinkOK)
+  if(!stream||!faceFound||!blinkOK){
     return msg("attendanceActionMessage","Complete the live face and blink checks first.");
+  }
 
-  if(!office)
+  if(!office){
     return msg("attendanceActionMessage","Office location is not available.");
+  }
 
-  if(kind==="check-in"&&todayAttendance?.check_in)
+  if(kind==="check-in"&&todayAttendance?.check_in){
     return msg("attendanceActionMessage","You have already checked in for this attendance day.");
+  }
 
-  if(kind==="check-out"&&!todayAttendance?.check_in)
+  if(kind==="check-out"&&!todayAttendance?.check_in){
     return msg("attendanceActionMessage","Please Check In first.");
+  }
 
-  if(kind==="check-out"&&todayAttendance?.check_out)
+  if(kind==="check-out"&&todayAttendance?.check_out){
     return msg("attendanceActionMessage","You have already checked out for this attendance day.");
+  }
 
   attendanceBusy=true;
   updateFlow();
 
   try{
-    /* Recheck GPS at the moment attendance is submitted */
+    /* Recheck GPS when attendance is submitted */
     const pos=await currentPosition();
 
     const latitude=pos.coords.latitude;
@@ -1087,24 +1447,20 @@ async function submitAttendance(kind){
     );
 
     if(distance>Number(office.radius_meters||50)){
-      throw new Error(`You are outside the office radius (${Math.round(distance)} metres away).`);
+      throw new Error(
+        `You are outside the office radius (${Math.round(distance)} metres away).`
+      );
     }
 
     const photo=await captureAttendancePhoto();
-
-    /*
-      IMPORTANT:
-      Photo storage path uses actual calendar date,
-      NOT the 6 AM attendance date.
-      This matches the Supabase SQL RPC validation.
-    */
     const calendarDate=dateNow();
 
     const uniqueId=window.crypto?.randomUUID
       ?window.crypto.randomUUID()
       :`${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-    const filePath=`${user.id}/${calendarDate}/${kind}-${uniqueId}.jpg`;
+    const filePath=
+      `${user.id}/${calendarDate}/${kind}-${uniqueId}.jpg`;
 
     const {error:uploadError}=await db.storage
       .from("attendance-photos")
@@ -1114,8 +1470,9 @@ async function submitAttendance(kind){
         upsert:false
       });
 
-    if(uploadError)
+    if(uploadError){
       throw new Error("Photo upload failed: "+uploadError.message);
+    }
 
     const rpcName=kind==="check-in"
       ?"staff_check_in"
@@ -1129,8 +1486,7 @@ async function submitAttendance(kind){
       p_liveness_passed:true
     });
 
-    if(rpcError)
-      throw new Error(rpcError.message);
+    if(rpcError)throw new Error(rpcError.message);
 
     msg(
       "attendanceActionMessage",
@@ -1146,11 +1502,16 @@ async function submitAttendance(kind){
     verifiedPosition=null;
 
     $("gpsDot").className="dot";
-    $("gpsStatus").textContent="Location verification required for next attendance action.";
+    $("gpsStatus").textContent=
+      "Location verification required for next attendance action.";
 
     await attendance();
+
   }catch(err){
-    msg("attendanceActionMessage",err.message||"Unable to save attendance.");
+    msg(
+      "attendanceActionMessage",
+      err.message||"Unable to save attendance."
+    );
   }finally{
     attendanceBusy=false;
     updateFlow();
@@ -1160,12 +1521,15 @@ async function submitAttendance(kind){
 $("checkInBtn").onclick=()=>submitAttendance("check-in");
 $("checkOutBtn").onclick=()=>submitAttendance("check-out");
 
-/* Camera is stopped automatically after a successful action or logout */
+/* Stop camera */
 function stopCamera(){
   if(raf)cancelAnimationFrame(raf);
   raf=0;
 
-  if(stream)stream.getTracks().forEach(track=>track.stop());
+  if(stream){
+    stream.getTracks().forEach(track=>track.stop());
+  }
+
   stream=null;
 
   if(landmarker){
@@ -1185,23 +1549,26 @@ function stopCamera(){
 
   $("faceDot").className="dot";
   $("faceStatus").textContent="Face scanner is not running";
+
   $("blinkDot").className="dot";
   $("blinkStatus").textContent="Blink movement: Not checked";
 
   updateFlow();
 }
 
-/* Restore authenticated session */
+/* Restore existing authenticated session */
 try{
   const {data,error}=await db.auth.getSession();
 
   if(error)throw error;
 
-  if(data.session?.user)
+  if(data.session?.user){
     await enter(data.session.user);
+  }
 }catch(err){
   msg("authMessage",err.message);
 }
 </script>
+
 </body>
 </html>
